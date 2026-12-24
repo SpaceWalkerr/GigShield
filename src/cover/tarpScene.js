@@ -393,6 +393,16 @@ export function createTarpScene(canvas, options = {}) {
         }
       }
     }
+    if (S.ground !== undefined) {
+      for (let k3 = 0; k3 < N * 3; k3 += 3) {
+        if (P[k3 + 1] < S.ground) {
+          P[k3 + 1] = S.ground;
+          // wet cloth drags on the road
+          P[k3] -= (P[k3] - Q[k3]) * 0.7;
+          P[k3 + 2] -= (P[k3 + 2] - Q[k3 + 2]) * 0.7;
+        }
+      }
+    }
     hold();
     water(dt);
 
@@ -401,7 +411,7 @@ export function createTarpScene(canvas, options = {}) {
       d.vy -= 9.8 * dt;
       d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
       d.life -= dt;
-      if (d.life <= 0) {
+      if (d.life <= 0 || d.y < S.ground) {
         drops[i] = drops[drops.length - 1];
         drops.pop();
         i -= 1;
@@ -736,6 +746,16 @@ export function createTarpScene(canvas, options = {}) {
       if (canvas.width === width && canvas.height === height) return;
       canvas.width = width;
       canvas.height = height;
+    },
+    /** Drop the whole sheet in a crumpled heap, as it comes out of the bag. */
+    heap() {
+      for (let k3 = 0; k3 < N * 3; k3 += 3) {
+        const x = P[k3], z = P[k3 + 2];
+        P[k3] = x * 0.52 + Math.sin(z * 5.1 + x * 2.3) * 0.13;
+        P[k3 + 1] = (S.ground ?? -1) + 0.12 + Math.abs(Math.sin(x * 4.3 + z * 3.1)) * 0.34;
+        P[k3 + 2] = z * 0.58 + Math.sin(x * 5.7) * 0.14;
+      }
+      Q.set(P);
     },
     /** Screen positions of every eyelet, 0..1 from the top left. */
     corners() {

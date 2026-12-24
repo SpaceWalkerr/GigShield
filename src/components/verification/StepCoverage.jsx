@@ -1,212 +1,127 @@
+import { useState } from "react";
 import planDetails from "../../data/planDetails.json";
+import { triggerCopy } from "../../data/triggerCopy";
+import { useT } from "../../hooks/useT";
+import { clock, coverHours } from "../../utils/dayHours";
 import { formatCurrency } from "../../utils/format";
 import { getPersonaRiskProfile } from "../../utils/onboardingProfile";
+import { getDailyPayoutCap } from "../../utils/payout";
 import { calculateWeeklyPremium } from "../../utils/pricing";
+import DayStrip from "../ui/DayStrip";
+import { Picks } from "../ui/Field";
 
-const triggers = [
-  {
-    id: "heavy_rain",
-    label: "Heavy Rain",
-    icon: "🌧️",
-    desc: "Triggered when rainfall exceeds safety thresholds",
-    color: "hover:border-blue-400 hover:bg-blue-50",
-    activeColor: "border-blue-500 bg-blue-50",
-    checkColor: "bg-blue-500",
-  },
-  {
-    id: "heatwave",
-    label: "Heatwave",
-    icon: "🌡️",
-    desc: "Triggered when temperature crosses extreme heat threshold",
-    color: "hover:border-orange-400 hover:bg-orange-50",
-    activeColor: "border-orange-500 bg-orange-50",
-    checkColor: "bg-orange-500",
-  },
-  {
-    id: "aqi_spike",
-    label: "AQI Spike",
-    icon: "💨",
-    desc: "Triggered when air quality index hits hazardous levels",
-    color: "hover:border-purple-400 hover:bg-purple-50",
-    activeColor: "border-purple-500 bg-purple-50",
-    checkColor: "bg-purple-500",
-  },
-  {
-    id: "platform_outage",
-    label: "Platform Outage",
-    icon: "📵",
-    desc: "Triggered during verified platform downtime events",
-    color: "hover:border-red-400 hover:bg-red-50",
-    activeColor: "border-red-500 bg-red-50",
-    checkColor: "bg-red-500",
-  },
+const watchable = [
+  { id: "heavy_rain", copy: "heavy-rain" },
+  { id: "heatwave", copy: "heatwave" },
+  { id: "aqi_spike", copy: "aqi-spike" },
+  { id: "platform_outage", copy: "platform-outage" },
 ];
 
-export default function StepCoverage({ formData, updateField, onActivate, isLoading }) {
-  const selected = formData.coverageTriggers || [];
-  const profile = getPersonaRiskProfile(formData);
-  const selectedPlan = planDetails.find((plan) => plan.id === formData.selectedPlanId) ?? planDetails[1];
-  const premium = calculateWeeklyPremium({
-    basePremium: selectedPlan.weeklyPremium,
-    platformCount: formData.platform === "both" ? 2 : 1,
-    riskLevel: profile.riskLevel,
-  });
+const tone = { Low: "go", Medium: "watch", High: "stop" };
 
-  const toggle = (id) => {
-    const next = selected.includes(id) ? selected.filter((t) => t !== id) : [...selected, id];
-    updateField("coverageTriggers", next);
+export default function StepCoverage({ formData, updateField, onActivate, isLoading }) {
+  const t = useT();
+  const [checked, setChecked] = useState(false);
+  const watching = formData.coverageTriggers || [];
+  const risk = getPersonaRiskProfile(formData);
+  const priceOf = (plan) =>
+    calculateWeeklyPremium({
+      basePremium: plan.weeklyPremium,
+      platformCount: formData.platform === "both" ? 2 : 1,
+      riskLevel: risk.riskLevel,
+    }).adjustedPremium;
+  const plan = planDetails.find((entry) => entry.id === formData.selectedPlanId) ?? planDetails[1];
+  const missing = watching.length === 0;
+
+  const drivers = {
+    "AQI volatility": t("bad air", "खराब हवा", "kharab hawa"),
+    "rain exposure": t("rain", "बारिश", "baarish"),
+    "platform dependency": t("app outages", "ऐप बंद होना", "app outage"),
+    "multi-app activity": t("two apps", "दो ऐप", "do apps"),
+    "high disruption city": t("your city", "आपका शहर", "aapka shehar"),
+    "long weekly exposure": t("long hours", "लंबे घंटे", "lambe ghante"),
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    setChecked(true);
+    if (missing) {
+      document.querySelector('input[name="watch"]')?.focus();
+      return;
+    }
+    onActivate();
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="kicker mb-1">Step 4 of 4</p>
-        <h2 className="hero-title text-3xl sm:text-4xl leading-tight">Create your weekly protection plan</h2>
-        <p className="mt-2 text-sm text-zinc-400">Select the disruptions you want covered and review your AI risk profile</p>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1.15fr,0.85fr]">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="kicker">AI Risk Assessment</p>
-              <h3 className="mt-1 text-lg font-semibold text-white">{profile.riskLevel} disruption risk</h3>
-              <p className="mt-1 text-sm text-zinc-400">Persona score: {profile.score}/100</p>
-            </div>
-            <div className={`rounded-full px-3 py-1 text-xs font-bold ${
-              profile.riskLevel === "High"
-                ? "bg-red-500/15 text-red-200"
-                : profile.riskLevel === "Medium"
-                  ? "bg-amber-500/15 text-amber-200"
-                  : "bg-emerald-500/15 text-emerald-200"
-            }`}>
-              {profile.recommendedPlanId.toUpperCase()} recommended
-            </div>
-          </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-            <div
-              className={`h-full rounded-full ${
-                profile.riskLevel === "High"
-                  ? "bg-red-500"
-                  : profile.riskLevel === "Medium"
-                    ? "bg-amber-500"
-                    : "bg-green-500"
-              }`}
-              style={{ width: `${profile.score}%` }}
-            />
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {profile.drivers.length > 0 ? profile.drivers.map((driver) => (
-              <span key={driver} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs font-semibold text-zinc-300">
-                {driver}
-              </span>
-            )) : (
-              <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs font-semibold text-zinc-300">
-                balanced exposure profile
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-cyan-300/20 bg-cyan-300/8 p-5 backdrop-blur-xl">
-          <p className="kicker">Weekly Pricing</p>
-          <label className="mt-3 block text-sm font-semibold text-zinc-200">Choose Plan</label>
-          <div className="mt-2 grid gap-2">
-            {planDetails.map((plan) => {
-              const selectedPlanCard = formData.selectedPlanId === plan.id;
-              return (
-                <button
-                  key={plan.id}
-                  type="button"
-                  onClick={() => updateField("selectedPlanId", plan.id)}
-                  className={`rounded-2xl border px-4 py-3 text-left transition ${
-                    selectedPlanCard
-                      ? "border-cyan-300/60 bg-slate-950/70 text-white"
-                      : "border-white/10 bg-white/[0.06] text-zinc-200 hover:border-white/20"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-semibold">{plan.name}</span>
-                    <span className="text-sm font-bold">
-                      {formatCurrency(
-                        calculateWeeklyPremium({
-                          basePremium: plan.weeklyPremium,
-                          platformCount: formData.platform === "both" ? 2 : 1,
-                          riskLevel: profile.riskLevel,
-                        }).adjustedPremium,
-                      )}
-                      /week
-                    </span>
-                  </div>
-                  <p className={`mt-1 text-xs ${selectedPlanCard ? "text-zinc-400" : "text-zinc-500"}`}>{plan.coverageHours}</p>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/45 p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Policy preview</p>
-            <p className="mt-2 text-2xl font-black text-white">{formatCurrency(premium.adjustedPremium)}</p>
-            <p className="text-sm text-zinc-400">per week for {selectedPlan.name} protection</p>
-            <p className="mt-2 text-xs text-zinc-500">
-              Trigger-based income loss cover only. Health, life, accidents, and vehicle repairs are excluded.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid sm:grid-cols-2 gap-3">
-        {triggers.map((t) => {
-          const isActive = selected.includes(t.id);
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => toggle(t.id)}
-              className={`relative rounded-2xl border-2 p-4 text-left transition-all duration-200 ${
-                isActive
-                  ? "border-cyan-300/60 bg-cyan-300/10"
-                  : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-2xl">{t.icon}</span>
-                <span className={`mt-1 h-5 w-5 flex-shrink-0 rounded-full border-2 flex items-center justify-center transition-all ${
-                  isActive ? "border-transparent bg-cyan-300 text-slate-950" : "border-white/15 bg-transparent"
-                }`}>
-                  {isActive && (
-                    <svg className="h-3 w-3" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
-                    </svg>
-                  )}
-                </span>
-              </div>
-              <p className="mt-2 text-sm font-semibold text-white">{t.label}</p>
-              <p className="mt-0.5 text-xs text-zinc-500">{t.desc}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/8 px-4 py-3 text-xs text-zinc-300">
-        ⚡ GigShield uses these signals plus your rider persona, city, and work pattern to determine weekly pricing and automatic payouts.
-      </div>
-
-      <button
-        type="button"
-        disabled={selected.length === 0 || isLoading}
-        onClick={onActivate}
-        className="primary-btn w-full py-3.5 text-base disabled:opacity-40 disabled:cursor-not-allowed"
-      >
-        {isLoading ? (
-          <span className="flex items-center justify-center gap-2">
-            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            Activating protection…
-          </span>
-        ) : (
-          `Activate Protection ${selected.length > 0 ? `(${selected.length} trigger${selected.length > 1 ? "s" : ""})` : ""}`
+    <form className="step" onSubmit={submit} noValidate>
+      <Picks
+        legend={t("What should we watch for?", "हम किस पर नज़र रखें?", "Hum kis par nazar rakhein?")}
+        hint={t(
+          "Each one you add raises your risk score a little, which can change the price.",
+          "हर एक जोड़ने से जोखिम स्कोर थोड़ा बढ़ता है, जिससे दाम बदल सकता है।",
+          "Har ek jodne se risk score thoda badhta hai, jisse price badal sakta hai.",
         )}
+        type="checkbox"
+        name="watch"
+        isPicked={(id) => watching.includes(id)}
+        onPick={(id) => updateField("coverageTriggers", watching.includes(id) ? watching.filter((entry) => entry !== id) : [...watching, id])}
+        error={checked && missing ? t("Pick at least one.", "कम से कम एक चुनें।", "Kam se kam ek chuno.") : ""}
+        options={watchable.map((entry) => ({ id: entry.id, label: t(...triggerCopy[entry.copy].name), text: t(...triggerCopy[entry.copy].when) }))}
+      />
+
+      <div className="step-risk" data-level={tone[risk.riskLevel]}>
+        <p className="level">
+          {
+            {
+              Low: t("Low risk", "कम जोखिम", "Kam risk"),
+              Medium: t("Medium risk", "मध्यम जोखिम", "Medium risk"),
+              High: t("High risk", "ज़्यादा जोखिम", "Zyada risk"),
+            }[risk.riskLevel]
+          }
+          <span className="num">{risk.score}/100</span>
+        </p>
+        <div className="meter" style={{ "--p": `${risk.score}%` }} />
+        {risk.drivers.length > 0 ? (
+          <p className="hint">
+            {t("Mostly from ", "ज़्यादातर वजह: ", "Zyadatar wajah: ")}
+            {risk.drivers.map((driver) => drivers[driver] ?? driver).join(", ")}
+          </p>
+        ) : null}
+      </div>
+
+      <Picks
+        legend={t("Your plan", "आपका प्लान", "Aapka plan")}
+        name="plan"
+        columns={1}
+        isPicked={(id) => formData.selectedPlanId === id}
+        onPick={(id) => updateField("selectedPlanId", id)}
+        options={planDetails.map((entry) => {
+          const [from, to] = coverHours(entry.coverageHours);
+          const cap = formatCurrency(getDailyPayoutCap(entry.id));
+          const hours = to - from === 24 ? t("All 24 hours", "पूरे 24 घंटे", "Poore 24 ghante") : `${clock(from)} – ${clock(to)}`;
+          return {
+            id: entry.id,
+            label: entry.id === risk.recommendedPlanId ? t(`${entry.name}, suits your risk`, `${entry.name}, आपके जोखिम के हिसाब से`, `${entry.name}, aapke risk ke hisaab se`) : entry.name,
+            text: t(`${hours}, up to ${cap} a day`, `${hours}, दिन में ${cap} तक`, `${hours}, din mein ${cap} tak`),
+            end: formatCurrency(priceOf(entry)),
+          };
+        })}
+      />
+      <DayStrip hours={plan.coverageHours} />
+
+      <button type="submit" className="btn btn-rope btn-lg btn-block" disabled={isLoading}>
+        {isLoading ? <span className="waiting" aria-hidden="true" /> : null}
+        {isLoading
+          ? t("Tying it down", "बांधा जा रहा है", "Baandha ja raha hai")
+          : t(`Start cover, ${formatCurrency(priceOf(plan))} a week`, `कवर शुरू करें, हफ्ते के ${formatCurrency(priceOf(plan))}`, `Cover shuru karo, hafte ke ${formatCurrency(priceOf(plan))}`)}
       </button>
-    </div>
+      <p className="hint">
+        {t(
+          "Covers lost income only. Not health, life, accidents or vehicle repair. Cancel any time.",
+          "सिर्फ खोई हुई कमाई कवर होती है। सेहत, जीवन, दुर्घटना या गाड़ी की मरम्मत नहीं। कभी भी बंद करें।",
+          "Sirf khoyi hui kamai cover hoti hai. Health, life, accident ya gaadi ki repair nahin. Kabhi bhi band karo.",
+        )}
+      </p>
+    </form>
   );
 }
-

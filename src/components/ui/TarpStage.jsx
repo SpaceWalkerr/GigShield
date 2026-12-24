@@ -13,8 +13,9 @@ const allTied = [true, true, true, true];
  * rain    0 (dry) to 1 (pouring)
  * light   1 is an overcast day; lower for night, higher for harsh sun
  * zoom    how close the camera may come when there is room to spare
+ * ground  height of the road an untied sheet lands on; leave out for open air
  */
-export default function TarpStage({ ties = allTied, print = "", rain = 0.75, light = 1, zoom = 1, className, children }) {
+export default function TarpStage({ ties = allTied, print = "", rain = 0.75, light = 1, zoom = 1, ground, camera, className, children }) {
   const box = useRef(null);
   const canvas = useRef(null);
   const sheet = useRef(null);
@@ -27,12 +28,14 @@ export default function TarpStage({ ties = allTied, print = "", rain = 0.75, lig
 
   useEffect(() => {
     const now = latest.current;
-    const mounted = mountTarpSheet({ canvas: canvas.current, box: box.current, still, ties: now.ties, print: now.print, rain: now.rain, lit: now.light, zoom });
+    const mounted = mountTarpSheet({ canvas: canvas.current, box: box.current, still, ties: now.ties, print: now.print, rain: now.rain, lit: now.light, zoom, ...(ground === undefined ? null : { ground }), ...(camera ? { cameraStart: camera } : null) });
     sheet.current = mounted;
     return () => {
       mounted?.destroy();
       sheet.current = null;
     };
+    // the camera and the ground are fixed for the life of a stage
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [still, zoom]);
 
   const tied = ties.map(Number).join("");

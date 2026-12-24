@@ -51,7 +51,7 @@ function Reply({ text }) {
   );
 }
 
-export default function ARIAChat({ session, riskLevel }) {
+export default function ARIAChat({ session, riskLevel, button = true }) {
   const t = useT();
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
@@ -135,11 +135,13 @@ export default function ARIAChat({ session, riskLevel }) {
 
   return (
     <>
+      {button ? (
       <button type="button" className="chat-fab no-print" data-aside={(aside && unread === 0) || undefined} onClick={open} aria-haspopup="dialog" aria-label={t("Ask CookieByte", "CookieByte से पूछें", "CookieByte se pucho")}>
         <CookieByte size={44} />
         <span className="label">{t("Ask CookieByte", "CookieByte से पूछें", "CookieByte se pucho")}</span>
         {unread > 0 ? <span className="count num">{unread}</span> : null}
       </button>
+      ) : null}
 
       <dialog
         ref={dialogRef}

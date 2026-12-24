@@ -119,6 +119,7 @@ export function mountTarpSheet({ canvas, box, still, ties = [true, true, true, t
   };
 
   ties.forEach((held, i) => !held && scene.untie(i));
+  if (scene.settings.ground !== undefined && !ties.some(Boolean)) scene.heap();
   settle(200);
   stencil(scene, print);
   layout();

@@ -148,7 +148,7 @@ function AppShell() {
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/triggers" element={<TriggerPage />} />
               <Route path="/fraud-guard" element={<FraudGuardPage />} />
-              <Route path="/get-protected" element={<GetProtected />} />
+              <Route path="/get-protected" element={<GetProtected setSession={setSession} />} />
               <Route path="/judge-demo" element={<JudgeDemoPage setSession={setSession} />} />
 
               <Route path="/dashboard" element={<DashboardPage session={session} setSession={setSession} />} />
@@ -178,7 +178,7 @@ function AppShell() {
         </ErrorBoundary>
 
         <SiteFooter />
-        <ARIAChat session={session} />
+        <ARIAChat session={session} button={pathname !== "/get-protected"} />
       </div>
 
       {inApp ? <TabBar /> : null}

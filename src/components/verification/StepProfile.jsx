@@ -1,212 +1,166 @@
 import { useState } from "react";
+import { useT } from "../../hooks/useT";
 import { getCityZones } from "../../utils/incomeRadar";
 import { validateAge, validateCity, validateFullName } from "../../utils/validation";
+import { zoneTrouble } from "../../data/zoneCopy";
+import { Field, Picks } from "../ui/Field";
 
-const workPatterns = [
-  { id: "full_time", label: "Full-time rider", desc: "Daily shifts across the week" },
-  { id: "peak_hours", label: "Peak-hours rider", desc: "Lunch and dinner rush focus" },
-  { id: "flexible", label: "Flexible rider", desc: "Mixed hours based on demand" },
-  { id: "weekends", label: "Weekend-heavy rider", desc: "Mostly high-demand weekends" },
-];
-
-const weeklyEarningsBands = [
-  { id: "under_6000", label: "Under ₹6,000 / week" },
-  { id: "6000_10000", label: "₹6,000 - ₹10,000 / week" },
-  { id: "10000_15000", label: "₹10,000 - ₹15,000 / week" },
-  { id: "above_15000", label: "₹15,000+ / week" },
-];
+const cities = ["New Delhi", "Mumbai", "Bengaluru", "Gurugram", "Noida", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad"];
+const mappedCities = new Set(["New Delhi", "Mumbai", "Bengaluru"]);
 
 export default function StepProfile({ formData, updateField, onNext }) {
-  const [touched, setTouched] = useState({ fullName: false, city: false, age: false });
-  const suggestedZones = getCityZones(formData.city || "New Delhi");
+  const t = useT();
+  const [checked, setChecked] = useState(false);
+  const [otherCity, setOtherCity] = useState(() => Boolean(formData.city) && !cities.includes(formData.city));
 
-  const valid = {
-    fullName: validateFullName(formData.fullName),
-    city: validateCity(formData.city),
-    age: validateAge(formData.age),
+  const errors = {
+    fullName: validateFullName(formData.fullName) ? "" : t("Enter your name.", "अपना नाम लिखें।", "Apna naam likho."),
+    city: validateCity(formData.city) ? "" : t("Choose your city.", "अपना शहर चुनें।", "Apna shehar chuno."),
+    age: validateAge(formData.age) ? "" : t("You need to be 18 to 65 to get cover.", "कवर के लिए उम्र 18 से 65 होनी चाहिए।", "Cover ke liye umar 18 se 65 honi chahiye."),
   };
-  const canProceed = valid.fullName && valid.city && valid.age;
+  const show = (field) => (checked ? errors[field] : "");
 
-  const touch = (field) => setTouched((t) => ({ ...t, [field]: true }));
-  const selectedZones = Array.isArray(formData.preferredZones) ? formData.preferredZones : [];
+  const zones = mappedCities.has(formData.city) ? getCityZones(formData.city) : [];
+  const picked = Array.isArray(formData.preferredZones) ? formData.preferredZones : [];
 
-  const toggleZone = (zone) => {
-    const exists = selectedZones.some((item) => item.id === zone.id);
-    if (exists) {
-      updateField(
-        "preferredZones",
-        selectedZones.filter((item) => item.id !== zone.id),
-      );
+  const setCity = (city) => {
+    updateField("city", city);
+    updateField("preferredZones", []);
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    setChecked(true);
+    const first = Object.keys(errors).find((field) => errors[field]);
+    if (first) {
+      document.getElementById(first)?.focus();
       return;
     }
-
-    const next = [...selectedZones, { id: zone.id, name: zone.name, corridor: zone.corridor }].slice(0, 2);
-    updateField("preferredZones", next);
+    onNext();
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="kicker mb-1">Step 1 of 4</p>
-        <h2 className="hero-title text-3xl sm:text-4xl leading-tight">Tell us about your delivery routine</h2>
-        <p className="mt-2 text-sm text-zinc-400">We use this to personalise your weekly disruption risk profile</p>
-      </div>
+    <form className="step" onSubmit={submit} noValidate>
+      <Field id="fullName" label={t("Your name", "आपका नाम", "Aapka naam")} hint={t("It goes on your tarp.", "यह आपके तिरपाल पर छपेगा।", "Yeh aapke tirpal par chhapega.")} error={show("fullName")}>
+        <input
+          id="fullName"
+          className="input"
+          autoComplete="name"
+          value={formData.fullName}
+          maxLength={60}
+          aria-invalid={Boolean(show("fullName"))}
+          aria-describedby="fullName-note"
+          onChange={(event) => updateField("fullName", event.target.value)}
+        />
+      </Field>
 
-      <div className="board-soft p-5 space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-semibold text-zinc-200">Full Name</label>
+      <div className="step-two">
+        <Field id="city" label={t("City", "शहर", "Shehar")} error={otherCity ? "" : show("city")}>
+          <select
+            id="city"
+            className="input"
+            value={otherCity ? "other" : formData.city}
+            aria-invalid={Boolean(show("city"))}
+            aria-describedby="city-note"
+            onChange={(event) => {
+              const other = event.target.value === "other";
+              setOtherCity(other);
+              setCity(other ? "" : event.target.value);
+            }}
+          >
+            <option value="" disabled>
+              {t("Choose", "चुनें", "Chuno")}
+            </option>
+            {cities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+            <option value="other">{t("Another city", "कोई और शहर", "Koi aur shehar")}</option>
+          </select>
+        </Field>
+        <Field id="age" label={t("Age", "उम्र", "Umar")} error={show("age")}>
           <input
-            type="text"
-            value={formData.fullName}
-            onChange={(e) => { updateField("fullName", e.target.value); touch("fullName"); }}
-            onBlur={() => touch("fullName")}
-            placeholder="Your full name"
-            className={`w-full rounded-xl border px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:ring-2 focus:ring-cyan-300/40 ${
-              touched.fullName && !valid.fullName
-                ? "border-red-400/70 bg-red-500/10"
-                : "border-white/10 bg-white/[0.04] focus:border-cyan-300/50"
-            }`}
+            id="age"
+            className="input"
+            type="number"
+            inputMode="numeric"
+            min="18"
+            max="65"
+            value={formData.age}
+            aria-invalid={Boolean(show("age"))}
+            aria-describedby="age-note"
+            onChange={(event) => updateField("age", event.target.value)}
           />
-          {touched.fullName && !valid.fullName && (
-            <p className="mt-1 text-xs text-red-300">Please enter your full name</p>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1 block text-sm font-semibold text-zinc-200">City</label>
-            <input
-              type="text"
-              value={formData.city}
-              onChange={(e) => { updateField("city", e.target.value); touch("city"); }}
-              onBlur={() => touch("city")}
-              placeholder="Mumbai"
-              className={`w-full rounded-xl border px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:ring-2 focus:ring-cyan-300/40 ${
-                touched.city && !valid.city
-                  ? "border-red-400/70 bg-red-500/10"
-                  : "border-white/10 bg-white/[0.04] focus:border-cyan-300/50"
-              }`}
-            />
-            {touched.city && !valid.city && (
-              <p className="mt-1 text-xs text-red-300">Required</p>
-            )}
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-semibold text-zinc-200">Age</label>
-            <input
-              type="number"
-              inputMode="numeric"
-              value={formData.age}
-              onChange={(e) => { updateField("age", e.target.value); touch("age"); }}
-              onBlur={() => touch("age")}
-              placeholder="25"
-              min={18}
-              max={65}
-              className={`w-full rounded-xl border px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:ring-2 focus:ring-cyan-300/40 ${
-                touched.age && !valid.age
-                  ? "border-red-400/70 bg-red-500/10"
-                  : "border-white/10 bg-white/[0.04] focus:border-cyan-300/50"
-              }`}
-            />
-            {touched.age && !valid.age && (
-              <p className="mt-1 text-xs text-red-300">Must be 18–65</p>
-            )}
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-zinc-200">Work Pattern</label>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {workPatterns.map((pattern) => {
-              const selected = formData.workPattern === pattern.id;
-              return (
-                <button
-                  key={pattern.id}
-                  type="button"
-                  onClick={() => updateField("workPattern", pattern.id)}
-                  className={`rounded-2xl border p-3 text-left transition ${
-                    selected
-                      ? "border-cyan-300/60 bg-cyan-300/10 text-white shadow-[0_0_0_1px_rgba(103,232,249,0.15)]"
-                      : "border-white/10 bg-white/[0.03] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]"
-                  }`}
-                >
-                  <p className="text-sm font-semibold">{pattern.label}</p>
-                  <p className={`mt-1 text-xs ${selected ? "text-cyan-100/75" : "text-zinc-500"}`}>{pattern.desc}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-zinc-200">Typical Weekly Earnings</label>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {weeklyEarningsBands.map((band) => {
-              const selected = formData.weeklyEarningsBand === band.id;
-              return (
-                <button
-                  key={band.id}
-                  type="button"
-                  onClick={() => updateField("weeklyEarningsBand", band.id)}
-                  className={`rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
-                    selected
-                      ? "border-cyan-300/60 bg-cyan-300/10 text-cyan-100"
-                      : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/20 hover:bg-white/[0.05]"
-                  }`}
-                >
-                  {band.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <label className="block text-sm font-semibold text-zinc-200">
-              Preferred Work Zones
-            </label>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-              Choose up to 2
-            </span>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {suggestedZones.map((zone) => {
-              const selected = selectedZones.some((item) => item.id === zone.id);
-              return (
-                <button
-                  key={zone.id}
-                  type="button"
-                  onClick={() => toggleZone(zone)}
-                  className={`rounded-2xl border p-3 text-left transition ${
-                    selected
-                      ? "border-emerald-400/60 bg-emerald-500/10 text-emerald-100"
-                      : "border-white/10 bg-white/[0.03] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]"
-                  }`}
-                >
-                  <p className="text-sm font-semibold">{zone.name}</p>
-                  <p className={`mt-1 text-xs ${selected ? "text-emerald-200/80" : "text-zinc-500"}`}>
-                    {zone.corridor} · {zone.disruptionTag}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-zinc-500">
-            GigShield uses these zones to decide whether a disruption should create protection for you automatically.
-          </p>
-        </div>
+        </Field>
       </div>
 
-      <button
-        type="button"
-        disabled={!canProceed}
-        onClick={onNext}
-        className="primary-btn w-full py-3 text-base disabled:opacity-40 disabled:cursor-not-allowed"
-      >
-        Continue →
+      {otherCity ? (
+        <Field id="otherCity" label={t("Which city?", "कौन सा शहर?", "Kaun sa shehar?")} error={show("city")}>
+          <input
+            id="otherCity"
+            className="input"
+            autoComplete="address-level2"
+            value={formData.city}
+            aria-invalid={Boolean(show("city"))}
+            aria-describedby="otherCity-note"
+            onChange={(event) => setCity(event.target.value)}
+          />
+        </Field>
+      ) : null}
+
+      <Picks
+        legend={t("When do you usually ride?", "आप आमतौर पर कब राइड करते हैं?", "Aap usually kab ride karte ho?")}
+        name="workPattern"
+        isPicked={(id) => formData.workPattern === id}
+        onPick={(id) => updateField("workPattern", id)}
+        options={[
+          { id: "full_time", label: t("Full time", "फुल टाइम", "Full time"), text: t("Most days, long hours", "ज़्यादातर दिन, लंबे घंटे", "Zyadatar din, lambe ghante") },
+          { id: "peak_hours", label: t("Rush hours", "रश के समय", "Rush hours"), text: t("Lunch and dinner", "लंच और डिनर", "Lunch aur dinner") },
+          { id: "flexible", label: t("When I can", "जब समय मिले", "Jab time mile"), text: t("It changes", "बदलता रहता है", "Badalta rehta hai") },
+          { id: "weekends", label: t("Weekends", "वीकेंड", "Weekends"), text: t("Mostly Saturday and Sunday", "ज़्यादातर शनिवार, रविवार", "Zyadatar Saturday, Sunday") },
+        ]}
+      />
+
+      <Picks
+        legend={t("What do you earn in a normal week?", "आम हफ्ते में कितना कमाते हैं?", "Normal hafte mein kitna kamate ho?")}
+        name="weeklyEarningsBand"
+        isPicked={(id) => formData.weeklyEarningsBand === id}
+        onPick={(id) => updateField("weeklyEarningsBand", id)}
+        options={[
+          { id: "under_6000", label: t("Under ₹6,000", "₹6,000 से कम", "₹6,000 se kam") },
+          { id: "6000_10000", label: "₹6,000 – ₹10,000" },
+          { id: "10000_15000", label: "₹10,000 – ₹15,000" },
+          { id: "above_15000", label: t("Over ₹15,000", "₹15,000 से ज़्यादा", "₹15,000 se zyada") },
+        ]}
+      />
+
+      {zones.length > 0 ? (
+        <Picks
+          legend={t("Where do you work most?", "सबसे ज़्यादा कहां काम करते हैं?", "Sabse zyada kahan kaam karte ho?")}
+          hint={t("Pick up to two zones. We watch these first.", "दो ज़ोन तक चुनें। हम पहले इन पर नज़र रखते हैं।", "Do zone tak chuno. Hum pehle in par nazar rakhte hain.")}
+          type="checkbox"
+          name="zones"
+          isPicked={(id) => picked.some((zone) => zone.id === id)}
+          onPick={(id) => {
+            const zone = zones.find((entry) => entry.id === id);
+            updateField(
+              "preferredZones",
+              picked.some((entry) => entry.id === id) ? picked.filter((entry) => entry.id !== id) : [...picked, { id: zone.id, name: zone.name, corridor: zone.corridor }],
+            );
+          }}
+          options={zones.map((zone) => ({
+            id: zone.id,
+            label: zone.name,
+            text: zoneTrouble[zone.disruptionTag] ? t(...zoneTrouble[zone.disruptionTag]) : zone.disruptionTag,
+            disabled: picked.length >= 2 && !picked.some((entry) => entry.id === zone.id),
+          }))}
+        />
+      ) : null}
+
+      <button type="submit" className="btn btn-rope btn-lg btn-block">
+        {t("Tie the first corner", "पहला कोना बांधें", "Pehla kona baandho")}
       </button>
-    </div>
+    </form>
   );
 }
-

@@ -65,7 +65,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="nav on-tarp" data-strip={strip || undefined}>
+      <header className="nav on-tarp" data-strip={strip || pathname === "/get-protected" || undefined}>
         <div className="wrap nav-in">
           <Link to="/" className="nav-logo" aria-label="GigShield, home">
             <Mark size={36} />
