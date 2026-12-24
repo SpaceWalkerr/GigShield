@@ -1,4 +1,5 @@
 import { createTarpScene } from "./tarpScene";
+import { watchSharpness } from "./watchSharpness";
 
 const STEP = 1 / 60;
 
@@ -41,8 +42,6 @@ export function mountTarpSheet({ canvas, box, still, ties = [true, true, true, t
   let owed = 0;
   let onScreen = false;
   let dead = false;
-  let slow = 0;
-  let counted = 0;
 
   const settle = (steps) => {
     for (let i = 0; i < steps; i += 1) scene.step(STEP);
@@ -64,8 +63,20 @@ export function mountTarpSheet({ canvas, box, still, ties = [true, true, true, t
     paint();
   };
 
+  const keepUp = watchSharpness({
+    quality,
+    least: 0.8,
+    by: 0.7,
+    finish: scene.finish,
+    change: (next) => {
+      quality = next;
+      layout();
+    },
+  });
+
   const loop = (now) => {
     frame = window.requestAnimationFrame(loop);
+    const began = performance.now();
     const elapsed = Math.min(0.1, (now - last) / 1000 || STEP);
     last = now;
     owed += elapsed;
@@ -77,16 +88,7 @@ export function mountTarpSheet({ canvas, box, still, ties = [true, true, true, t
     }
     if (steps === 3) owed = 0;
     paint();
-    counted += 1;
-    if (elapsed > 0.024) slow += 1;
-    if (counted === 50) {
-      if (slow > 25 && quality > 0.8) {
-        quality = Math.max(0.8, quality * 0.7);
-        layout();
-      }
-      counted = 0;
-      slow = 0;
-    }
+    keepUp(elapsed, began);
   };
   const start = () => {
     if (frame || still || dead || !onScreen) return;
