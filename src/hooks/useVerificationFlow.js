@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { syncOnboardingToBackend } from "../services/backend/onboardingService";
+import { appsFromSignup } from "../utils/linkedApps";
 import { getSession, saveSession } from "../utils/session";
 
 /** Four steps, one per corner of the tarp. Step 5 is the finished cover. */
@@ -93,6 +94,8 @@ export function useVerificationFlow({ initial = {}, onSession } = {}) {
           preferredZones: formData.preferredZones,
           workPattern: formData.workPattern,
           weeklyEarningsBand: formData.weeklyEarningsBand,
+          platforms: appsFromSignup(formData.platform),
+          mode: "signup",
         });
       }
     }

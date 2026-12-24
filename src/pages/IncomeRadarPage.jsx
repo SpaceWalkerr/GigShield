@@ -70,7 +70,7 @@ export default function IncomeRadarPage() {
         </div>
       </PageCover>
 
-      <IncomeRadarPanel key={city} radar={radar} className="radar-full" />
+      <IncomeRadarPanel key={city} radar={radar} underHem />
       <p className="wrap small muted radar-note">
         {live
           ? t("From your last saved radar.", "आपके पिछले सेव किए रडार से।", "Aapke pichle saved radar se.")

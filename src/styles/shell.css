@@ -320,6 +320,27 @@
   color: #eaf2fe;
 }
 
+/* A full-width picture that starts behind the hem. It has to be cut to the same
+   scallops because the page's content is painted above the tarp. */
+.under-hem {
+  --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='36' preserveAspectRatio='none' viewBox='0 0 260 36'%3E%3Cpath d='M0 6Q130 62 260 6V36H0Z'/%3E%3C/svg%3E");
+  margin-top: -36px;
+  -webkit-mask:
+    var(--edge) top / 260px 36px round no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 35px) no-repeat;
+  mask:
+    var(--edge) top / 260px 36px round no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 35px) no-repeat;
+}
+.under-hem::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6.5rem;
+  background: linear-gradient(rgb(8 20 30 / 0.62), transparent);
+  pointer-events: none;
+}
+
 .page-body {
   padding-block: clamp(2rem, 4vw, 3.5rem) clamp(4rem, 8vw, 7rem);
 }

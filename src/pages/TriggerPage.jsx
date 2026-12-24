@@ -5,7 +5,7 @@ import PageCover from "../components/shell/PageCover";
 import Outside from "../components/ui/Outside";
 import TarpClose from "../components/ui/TarpClose";
 import TarpStage from "../components/ui/TarpStage";
-import { TriggerIcon } from "../components/ui/icons";
+import TriggerRail from "../components/ui/TriggerRail";
 import planDetails from "../data/planDetails.json";
 import { triggerCopy } from "../data/triggerCopy";
 import triggerEvents from "../data/triggerEvents.json";
@@ -65,9 +65,8 @@ function Backdrop({ id, words }) {
 export default function TriggerPage() {
   const t = useT();
   const [params] = useSearchParams();
-  const asked = triggerEvents.findIndex((event) => event.id === params.get("trigger"));
-  const [index, setIndex] = useState(asked >= 0 ? asked : 0);
-  const event = triggerEvents[index];
+  const [picked, setPicked] = useState(params.get("trigger"));
+  const event = triggerEvents.find((entry) => entry.id === picked) ?? triggerEvents[0];
   const copy = triggerCopy[event.id];
 
   const source = {
@@ -110,8 +109,6 @@ export default function TriggerPage() {
     ],
   ];
 
-  const move = (step) => setIndex((current) => (current + step + triggerEvents.length) % triggerEvents.length);
-
   return (
     <main>
       <PageCover>
@@ -127,32 +124,13 @@ export default function TriggerPage() {
 
       <section className="hits">
         <div className="wrap">
-          <div
-            className="hits-rail"
-            role="group"
-            aria-label={t("What stops a shift", "शिफ्ट क्यों रुकती है", "Shift kyun rukti hai")}
-            onKeyDown={(e) => {
-              const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-              if (!step) return;
-              e.preventDefault();
-              move(step);
-              const buttons = e.currentTarget.querySelectorAll("button");
-              buttons[(index + step + buttons.length) % buttons.length].focus();
-            }}
-          >
-            {triggerEvents.map((entry, i) => (
-              <button key={entry.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-                <TriggerIcon id={entry.id} size={24} />
-                {t(...triggerCopy[entry.id].name)}
-              </button>
-            ))}
-          </div>
+          <TriggerRail value={event.id} onChange={setPicked} label={t("What stops a shift", "शिफ्ट क्यों रुकती है", "Shift kyun rukti hai")} />
         </div>
 
         <TarpStage className="hits-stage" zoom={1.5} rain={weather[event.id].rain} light={weather[event.id].light}>
           <div className="hit-layer" aria-hidden="true">
-            {triggerEvents.map((entry, i) => (
-              <div key={entry.id} data-on={i === index || undefined}>
+            {triggerEvents.map((entry) => (
+              <div key={entry.id} data-on={entry.id === event.id || undefined}>
                 <Backdrop id={entry.id} words={t("No orders nearby", "पास में ऑर्डर नहीं", "Paas mein order nahin")} />
               </div>
             ))}

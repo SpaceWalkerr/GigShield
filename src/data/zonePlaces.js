@@ -1,6 +1,6 @@
 /** Where each zone sits on the drawn map. Positions are for the picture, not for navigation. */
 export const zonePlaces = [
-  { x: 0.62, y: 0.3 },
+  { x: 0.52, y: 0.27 },
   { x: 0.86, y: 0.44 },
   { x: 0.48, y: 0.66 },
   { x: 0.76, y: 0.78 },

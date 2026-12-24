@@ -12,27 +12,6 @@
 .radar-top .seg {
   width: min(100%, 26rem);
 }
-/* the tarp's hem hangs over the edge of the city */
-.radar-full {
-  margin-top: -36px;
-}
-.radar-full > .radar-map {
-  --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='36' preserveAspectRatio='none' viewBox='0 0 260 36'%3E%3Cpath d='M0 6Q130 62 260 6V36H0Z'/%3E%3C/svg%3E");
-  -webkit-mask:
-    var(--edge) top / 260px 36px round no-repeat,
-    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 35px) no-repeat;
-  mask:
-    var(--edge) top / 260px 36px round no-repeat,
-    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 35px) no-repeat;
-}
-.radar-full > .radar-map::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 6.5rem;
-  background: linear-gradient(rgb(8 20 30 / 0.62), transparent);
-  pointer-events: none;
-}
 .radar-note {
   padding-block: 1rem 0;
 }

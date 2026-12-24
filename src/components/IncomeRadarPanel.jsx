@@ -11,7 +11,7 @@ const seeds = { "New Delhi": 7, Mumbai: 21, Bengaluru: 34 };
  * The city from above with one pin per zone. Heavier trouble means heavier
  * cloud. Pick a pin and the camera leans in.
  */
-export default function IncomeRadarPanel({ radar, className = "", children }) {
+export default function IncomeRadarPanel({ radar, className = "", underHem = false, children }) {
   const t = useT();
   const [chosen, setChosen] = useState(null);
 
@@ -42,7 +42,7 @@ export default function IncomeRadarPanel({ radar, className = "", children }) {
 
   return (
     <div className={`radar ${className}`}>
-      <CityMap places={places} focus={chosen ? spot : null} zoom={1.14} seed={seeds[radar.city] ?? 7} className="radar-map">
+      <CityMap places={places} focus={chosen ? spot : null} zoom={1.14} seed={seeds[radar.city] ?? 7} className={underHem ? "radar-map under-hem" : "radar-map"}>
         {radar.zones.map((entry, index) => {
           const tag = role(entry.id);
           return (
@@ -65,7 +65,7 @@ export default function IncomeRadarPanel({ radar, className = "", children }) {
         })}
       </CityMap>
 
-      <div className="radar-card" aria-live="polite">
+      <div className="over-card radar-card" aria-live="polite">
         {children}
         <div>
           <h2 className="t-2">{zone.name}</h2>

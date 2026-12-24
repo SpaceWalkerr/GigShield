@@ -7,14 +7,16 @@ import "./scene.css";
  *
  * dusk     0 (bright) to 1 (dark evening)
  * rain     true while it pours
+ * weather  "heat", "haze" or "wind" when that is the trouble instead
  * covered  the tarp is pulled across above him
  * parked   he has stopped
  */
-export default function RideScene({ dusk = 0, rain = false, covered = false, parked = false, className = "", children }) {
+export default function RideScene({ dusk = 0, rain = false, weather, covered = false, parked = false, className = "", children }) {
   return (
     <div
       className={`ride ${className}`}
       data-rain={rain || undefined}
+      data-weather={weather}
       data-covered={covered || undefined}
       data-parked={parked || undefined}
       style={{ "--dusk": dusk }}
@@ -28,6 +30,7 @@ export default function RideScene({ dusk = 0, rain = false, covered = false, par
       <div className="ride-road" aria-hidden="true">
         <i />
       </div>
+      <div className="ride-air" aria-hidden="true" />
       <div className="ride-wet rainfall" aria-hidden="true" />
       <div className="ride-tarp" aria-hidden="true">
         <span className="rope" />
