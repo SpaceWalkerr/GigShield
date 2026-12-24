@@ -643,6 +643,20 @@ input[type="range"].slider {
   color: #fff;
 }
 
+/* paper lying on the tarp: back to dark ink */
+.on-tarp .on-paper {
+  color: var(--ink);
+}
+.on-tarp .on-paper .pairs > div {
+  border-color: var(--line);
+}
+.on-tarp .on-paper .pairs dt {
+  color: var(--ink-2);
+}
+.on-tarp .on-paper .level {
+  color: var(--c, var(--ink-2));
+}
+
 .note {
   display: flex;
   gap: 0.75rem;

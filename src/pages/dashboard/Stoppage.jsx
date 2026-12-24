@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Sheet from "../../components/ui/Sheet";
 import TriggerRail from "../../components/ui/TriggerRail";
 import { outcomeFor } from "../../data/outcomeCopy";
@@ -16,12 +16,15 @@ export default function Stoppage({ dash, start }) {
   const [picked, setPicked] = useState(known ? start : "heavy-rain");
   const box = useRef(null);
 
-  // Arriving from "What's covered" with a trigger already chosen
+  const { hash } = useLocation();
+  const jump = known || hash === "#stoppage";
+
+  // Arriving from another page to start a payout
   useEffect(() => {
-    if (!known) return undefined;
+    if (!jump) return undefined;
     const id = window.setTimeout(() => box.current?.scrollIntoView({ block: "start" }), 350);
     return () => window.clearTimeout(id);
-  }, [known]);
+  }, [jump]);
 
   const event = triggerEvents.find((entry) => entry.id === picked);
   const copy = triggerCopy[picked];

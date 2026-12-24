@@ -1,86 +1,96 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import LanguageToggle from "../components/LanguageToggle";
-import { useSiteLanguage } from "../utils/siteLanguage.jsx";
-import { selectLabel } from "../utils/i18n";
+import PageCover from "../components/shell/PageCover";
+import { TriggerIcon } from "../components/ui/icons";
+import { triggerCopy } from "../data/triggerCopy";
+import { useT } from "../hooks/useT";
 import { formatCurrency } from "../utils/format";
-import {
-  downloadReceiptJson,
-  downloadReceiptPdf,
-  getPayoutReceipt,
-} from "../utils/payoutReceipt";
-import { AppPageShell, AppSurface } from "../components/ui/app-page-shell";
+import { downloadReceiptJson, downloadReceiptPdf, getPayoutReceipt } from "../utils/payoutReceipt";
+import Soundbox from "./payout/Soundbox";
+import "./payout/payout.css";
 
-function PayoutReceivedPage() {
-  const { languageMode, setLanguageMode } = useSiteLanguage();
-  const receipt = getPayoutReceipt();
+/** The money is in. Say it out loud, print it, move on. */
+export default function PayoutReceivedPage() {
+  const t = useT();
+  const [receipt] = useState(getPayoutReceipt);
+  const [popupBlocked, setPopupBlocked] = useState(false);
+
+  if (!receipt?.receivedAt) {
+    return (
+      <main>
+        <PageCover>
+          <h1 className="t-1">{t("No payout received yet", "अभी कोई भुगतान नहीं मिला", "Abhi koi payout nahin mila")}</h1>
+          <p className="lede">
+            {t("Your latest receipt shows up here once a payout is done.", "भुगतान पूरा होते ही रसीद यहां दिखेगी।", "Payout poora hote hi receipt yahan dikhegi.")}
+          </p>
+          <div className="got-links">
+            <Link to="/dashboard" className="btn btn-rope btn-lg">
+              {t("Go to my cover", "मेरे कवर पर जाएं", "Mere cover par jao")}
+            </Link>
+            <Link to="/payout-history" className="link">
+              {t("Past payouts", "पुराने भुगतान", "Purane payouts")}
+            </Link>
+          </div>
+        </PageCover>
+      </main>
+    );
+  }
+
+  const cause = triggerCopy[receipt.triggerId];
+  const causeName = cause ? t(...cause.name) : receipt.triggerLabel || "";
 
   return (
-    <AppPageShell
-      badge="Success"
-      backTo="/dashboard"
-      backLabel={selectLabel(languageMode, "Dashboard", "डैशबोर्ड")}
-      actions={<LanguageToggle languageMode={languageMode} setLanguageMode={setLanguageMode} />}
-    >
-      <div className="w-full px-0 py-4 text-center sm:py-10">
-        {!receipt || !receipt.receivedAt ? (
-           <div className="space-y-6">
-             <h1 className="text-4xl font-black tracking-tighter text-white">No Payment Found</h1>
-             <p className="text-sm font-medium italic text-zinc-400">Please initiate a payout from the dashboard first.</p>
-             <Link to="/dashboard" className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-4 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-950 transition hover:bg-zinc-200">Go to Dashboard</Link>
-           </div>
-        ) : (
-          <>
-            <header className="mb-12">
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
-              </div>
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500">
-                {selectLabel(languageMode, "Funds Settled", "धनराशि सेटलमेंट")}
-              </p>
-              <h1 className="mb-6 text-5xl font-black leading-none tracking-tighter text-white sm:text-6xl">
-                {formatCurrency(receipt.payoutAmount ?? 0)}
-              </h1>
-              <p className="text-sm font-extrabold text-zinc-100">
-                {selectLabel(languageMode, "Receipt sent to your registered email.", "रसीद आपके पंजीकृत ईमेल पर भेज दी गई है।")}
-              </p>
-            </header>
-
-            <AppSurface className="mb-12 space-y-6 p-8 text-left">
-               <div>
-                  <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, "Trigger Event", "ट्रिगर इवेंट")}</p>
-                  <p className="text-sm font-black text-white">{receipt.triggerLabel || receipt.triggerId}</p>
-               </div>
-               <div className="grid grid-cols-2 gap-8">
-                  <div>
-                    <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, "Payout ID", "भुगतान आईडी")}</p>
-                    <p className="font-mono text-xs font-bold text-zinc-300">{receipt.payoutId || "-"}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, "Received At", "प्राप्त समय")}</p>
-                    <p className="text-xs font-bold text-zinc-300">{new Date(receipt.receivedAt).toLocaleTimeString()}</p>
-                  </div>
-               </div>
-            </AppSurface>
-
-            <div className="flex flex-col gap-3">
-              <Link to="/dashboard" className="inline-flex h-12 items-center justify-center rounded-xl bg-white px-4 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-950 transition hover:bg-zinc-200">
-                {selectLabel(languageMode, "Back to dashboard", "डैशबोर्ड पर वापस")}
+    <main>
+      <PageCover className="got-cover">
+        <div className="got">
+          <div>
+            <h1>
+              <span className="payout-sum num">{formatCurrency(receipt.payoutAmount || 0)}</span>
+              <span className="payout-for">
+                <TriggerIcon id={receipt.triggerId} size={30} />
+                {t(`paid for ${causeName.toLowerCase()}`, `${causeName} के लिए मिले`, `${causeName} ke liye mile`)}
+              </span>
+            </h1>
+            <p className="lede">
+              {t(
+                "This is a demo, so no real money moved.",
+                "यह एक डेमो है, इसलिए असली पैसा नहीं भेजा गया।",
+                "Yeh ek demo hai, isliye asli paisa nahin bheja gaya.",
+              )}
+            </p>
+            <div className="got-links">
+              <Link to="/dashboard" className="btn btn-rope btn-lg">
+                {t("Back to my cover", "मेरे कवर पर वापस", "Mere cover par wapas")}
               </Link>
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.06]" onClick={() => downloadReceiptPdf(receipt)}>
-                  PDF Receipt
-                </button>
-                <button type="button" className="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.06]" onClick={() => downloadReceiptJson(receipt)}>
-                  JSON Data
-                </button>
-              </div>
+              <Link to="/payout-history" className="link">
+                {t("All payouts", "सभी भुगतान", "Saare payouts")}
+              </Link>
             </div>
-          </>
-        )}
-      </div>
-    </AppPageShell>
+          </div>
+          <Soundbox receipt={receipt} />
+        </div>
+      </PageCover>
+
+      <section className="wrap page-body got-body">
+        <h2 className="t-3">{t("Keep a copy", "एक कॉपी रखें", "Ek copy rakho")}</h2>
+        <div className="got-links">
+          <button type="button" className="btn btn-tarp" onClick={() => setPopupBlocked(!downloadReceiptPdf(receipt))}>
+            {t("Print or save as PDF", "प्रिंट करें या PDF बनाएं", "Print karo ya PDF banao")}
+          </button>
+          <button type="button" className="link" onClick={() => downloadReceiptJson(receipt)}>
+            {t("Download the data", "डेटा डाउनलोड करें", "Data download karo")}
+          </button>
+        </div>
+        {popupBlocked ? (
+          <p className="error" role="alert">
+            {t(
+              "Your browser blocked the receipt window. Allow pop-ups for this site, then try again.",
+              "ब्राउज़र ने रसीद की विंडो रोक दी। इस साइट के लिए पॉप-अप चालू करें, फिर कोशिश करें।",
+              "Browser ne receipt window rok di. Is site ke liye pop-ups allow karo, phir try karo.",
+            )}
+          </p>
+        ) : null}
+      </section>
+    </main>
   );
 }
-
-export default PayoutReceivedPage;
-
