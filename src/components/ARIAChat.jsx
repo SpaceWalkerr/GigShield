@@ -92,10 +92,10 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
    * goes to the chat server, if there is one, and falls back to the closest topic.
    */
   const answer = async (text, history, topic) => {
-    const plan = chatPlan(session);
+    const plan = chatPlan(session, text);
     if (topic) {
       await pause(350);
-      return { content: topic.answer(t, plan), topic: topic.id };
+      return { content: topic.answer(t, plan, text), topic: topic.id };
     }
     const guess = topicFor(text);
     try {
@@ -104,7 +104,7 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
     } catch (error) {
       console.info("[Chat] Answering without the server:", error.message);
     }
-    if (guess) return { content: guess.answer(t, plan), topic: guess.id };
+    if (guess) return { content: guess.answer(t, plan, text), topic: guess.id };
     return {
       content: t("I can't answer that one yet. Try one of these:", "इसका जवाब अभी मेरे पास नहीं है। इनमें से पूछें:", "Iska jawab abhi mere paas nahin hai. Inmein se pucho:"),
       unsure: true,
