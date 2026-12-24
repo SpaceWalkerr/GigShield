@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function startOfWeek() {
   const value = new Date();
@@ -26,7 +25,7 @@ function formatTriggerLabel(triggerKey) {
 }
 
 export async function fetchOperationsInsights({ city } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return null;
   }
 

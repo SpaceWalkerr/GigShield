@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function mapClaimStatusToTone(status) {
   if (status === "paid" || status === "approved") return "positive";
@@ -35,7 +34,7 @@ function mapRowToWorkerAlert(row) {
 }
 
 export async function fetchWorkerClaimAlerts({ limit = 6 } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return [];
   }
 

@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function mapTriggerType(triggerId) {
   if (triggerId === "heavy-rain" || triggerId === "heatwave") return "weather";
@@ -37,7 +36,7 @@ function mapRowToAuditEvent(row) {
 }
 
 export async function syncTriggerEventToBackend(event, context = {}) {
-  if (!backendEnabled || !event?.triggerId) {
+  if (!accountsOn || !event?.triggerId) {
     return { ok: true, backend: false };
   }
 
@@ -89,7 +88,7 @@ export async function syncTriggerEventToBackend(event, context = {}) {
 }
 
 export async function fetchRecentTriggerEventsFromBackend({ city, limit = 50 } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return [];
   }
 
@@ -112,7 +111,7 @@ export async function fetchRecentTriggerEventsFromBackend({ city, limit = 50 } =
 }
 
 export async function expireStaleTriggerEvents({ maxAgeHours = 4 } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false, expiredCount: 0 };
   }
 

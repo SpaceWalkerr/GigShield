@@ -1,6 +1,6 @@
+import { accountsOn } from "./accounts";
 import { supabase } from "./supabase";
 
-const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
 const localModerationActionsKey = "gigshieldModerationActions";
 
 function readLocalModerationActions() {
@@ -28,7 +28,7 @@ export async function persistAnomalyEvents(alerts = [], options = {}) {
     return { ok: true, backend: false, count: 0 };
   }
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false, count: alerts.length };
   }
 
@@ -75,7 +75,7 @@ export async function saveModerationAction(action, options = {}) {
 
   saveLocalModerationAction(entry);
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false, action: entry };
   }
 
@@ -105,7 +105,7 @@ export async function saveModerationAction(action, options = {}) {
 export async function fetchModerationActions(options = {}) {
   const limit = options.limit || 50;
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return readLocalModerationActions().slice(0, limit);
   }
 

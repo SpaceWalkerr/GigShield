@@ -1,9 +1,8 @@
+import { accountsOn } from "./accounts";
 import { supabase } from "./supabase";
 import { getPredictiveAssessments } from "./predictiveSafetyNet";
 import { getPayoutHistory } from "./payoutReceipt";
 import { getLocalTeamState } from "./teamProtection";
-
-const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
 
 function median(values) {
   if (!values.length) return 0;
@@ -144,7 +143,7 @@ export function buildModerationQueue({ predictiveRows = [], teamRows = [] }) {
 }
 
 async function fetchPredictiveRows() {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return getPredictiveAssessments({ limit: 250 });
   }
 
@@ -171,7 +170,7 @@ async function fetchPredictiveRows() {
 }
 
 async function fetchPayoutRows() {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return getPayoutHistory();
   }
 
@@ -193,7 +192,7 @@ async function fetchPayoutRows() {
 }
 
 async function fetchTeamRows() {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     const local = getLocalTeamState();
     return [
       {

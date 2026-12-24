@@ -9,6 +9,7 @@ import { fetchWorkerClaimAlerts } from "../../services/backend/claimStatusServic
 import { fetchDashboardMetrics } from "../../services/backend/dashboardMetricsService";
 import { saveIncomeRadarSnapshot } from "../../services/backend/incomeRadarService";
 import { fetchOperationsInsights } from "../../services/backend/operationsInsightsService";
+import { accountsOn } from "../../utils/accounts";
 import { getRiskLevelFromScore } from "../../utils/fraud";
 import { buildIncomeRadar } from "../../utils/incomeRadar";
 import { getCompositeDisruptionSignals } from "../../utils/integrations";
@@ -33,7 +34,6 @@ import { saveSession } from "../../utils/session";
 import { appendTriggerAuditEvent, evaluateTriggerRules, getTriggerConfidenceScore, hydrateTriggerAuditEvents } from "../../utils/triggerEngine";
 
 const selectedPlanStorageKey = "gigshieldSelectedPlanId";
-const backendPersistenceEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 const riskKeys = ["Low", "Medium", "High"];
 
 const policyBaseline = createPredictivePolicyConfig({
@@ -105,7 +105,7 @@ export function useDashboard({ session, setSession }) {
   const [policy, setPolicy] = useState(() => loadPredictivePolicyConfig(policyBaseline));
   const [policyDraft, setPolicyDraft] = useState(() => toPercentDraft(loadPredictivePolicyConfig(policyBaseline)));
   const [policySavedAt, setPolicySavedAt] = useState(getPredictivePolicySavedAt);
-  const [syncStatus, setSyncStatus] = useState(backendPersistenceEnabled ? "waiting" : "local-only");
+  const [syncStatus, setSyncStatus] = useState(accountsOn ? "waiting" : "local-only");
   const [metrics, setMetrics] = useState(null);
   const [disruptions, setDisruptions] = useState([]);
   const [claims, setClaims] = useState([]);
@@ -162,7 +162,7 @@ export function useDashboard({ session, setSession }) {
   );
 
   useEffect(() => {
-    if (!backendPersistenceEnabled || !session?.workerId) return;
+    if (!accountsOn || !session?.workerId) return;
     saveIncomeRadarSnapshot(radar, { city, workerId: session.workerId }).then((result) => {
       if (!result?.ok) console.warn("[IncomeRadar] Backend snapshot save failed");
     });
@@ -198,7 +198,7 @@ export function useDashboard({ session, setSession }) {
       policyConfig: policy,
     });
     const saved = await savePredictiveAssessment(forecast, { workerId: session?.workerId, city });
-    setSyncStatus(!backendPersistenceEnabled ? "local-only" : saved?.ok && saved?.backend ? "synced" : "fallback");
+    setSyncStatus(!accountsOn ? "local-only" : saved?.ok && saved?.backend ? "synced" : "fallback");
     setLatestForecast(forecast);
     setForecasts(getPredictiveAssessments({ limit: 3 }));
     setOutcome({ triggerId, ...forecast });

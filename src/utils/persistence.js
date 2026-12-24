@@ -1,9 +1,8 @@
+import { accountsOn } from "./accounts";
 import { supabase } from "./supabase";
 
-const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
-
 export async function persistWorkerState(key, value, fallback) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     fallback();
     return { ok: true, backend: false };
   }

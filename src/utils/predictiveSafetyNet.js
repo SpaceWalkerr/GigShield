@@ -1,3 +1,4 @@
+import { accountsOn } from "./accounts";
 import { getDailyPayoutCap } from "./payout";
 import { supabase } from "./supabase";
 import {
@@ -7,7 +8,6 @@ import {
 
 const predictiveAssessmentStorageKey = "gigshieldPredictiveAssessments";
 const predictivePolicyStorageKey = "gigshieldPredictivePolicyConfig";
-const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
 
 const scoreWeights = {
   weather: 0.28,
@@ -258,7 +258,7 @@ export async function savePredictiveAssessment(assessment, options = {}) {
 
   upsertLocalAssessment(enrichedAssessment);
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false };
   }
 
@@ -281,7 +281,7 @@ export function getLatestPredictiveAssessment() {
 export async function fetchPredictiveAssessmentsFromSupabase(options = {}) {
   const { workerId, limit = 50 } = options;
 
-  if (!backendEnabled || !workerId) {
+  if (!accountsOn || !workerId) {
     return [];
   }
 

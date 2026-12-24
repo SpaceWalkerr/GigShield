@@ -5,10 +5,9 @@ import { cities, earningsBands, mappedCities, workPatterns } from "../../data/ri
 import { zoneTrouble } from "../../data/zoneCopy";
 import { useT } from "../../hooks/useT";
 import { updateWorkerProfilePreferences } from "../../services/backend/workerProfileService";
+import { accountsOn } from "../../utils/accounts";
 import { getCityZones } from "../../utils/incomeRadar";
 import { saveSession } from "../../utils/session";
-
-const backendOn = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 /** City, hours, earnings and zones. These decide where and when GigShield watches for a rider. */
 export default function HowYouWork({ session, setSession }) {
@@ -48,7 +47,7 @@ export default function HowYouWork({ session, setSession }) {
     saveSession(next);
     setSession?.(next);
 
-    if (!backendOn) {
+    if (!accountsOn) {
       setState("saved-here");
       return;
     }

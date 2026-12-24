@@ -9,9 +9,45 @@
     <meta name="theme-color" content="#0a3f94" />
     <link rel="preload" href="/fonts/bakbak-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/mukta-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // If the app's own files never arrive, say so instead of spinning forever
+      addEventListener("error", (event) => {
+        const failed = document.getElementById("load-failed");
+        if (event.target.tagName !== "SCRIPT" || !failed) return;
+        failed.previousElementSibling.remove();
+        failed.hidden = false;
+      }, true);
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- What a slow connection shows until the app is ready. Same look as the header and PageLoading in App.jsx. -->
+      <header class="nav on-tarp" data-strip>
+        <div class="wrap nav-in">
+          <span class="nav-logo">
+            <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+              <path fill="#fff" d="M5.4 8.8C10 12.6 26 12.6 30.6 8.8v12.4c0 5.4-6.4 9.6-12.6 12.4C11.8 30.8 5.4 26.6 5.4 21.2Z" />
+              <path fill="none" stroke="rgb(15 95 209 / 0.5)" stroke-width="1.4" d="M18 11.8v21M5.6 20.6h24.8" />
+              <path fill="none" stroke="#c4f130" stroke-width="2.7" d="M0 7.4c9 2 27 2 36 0" />
+              <circle cx="5.8" cy="8.5" r="2.9" fill="none" stroke="#c3cdcf" stroke-width="2.1" />
+              <circle cx="30.2" cy="8.5" r="2.9" fill="none" stroke="#c3cdcf" stroke-width="2.1" />
+            </svg>
+            <span>GigShield</span>
+          </span>
+        </div>
+      </header>
+      <div class="stage">
+        <main class="page-loading" style="flex: none">
+          <span class="waiting" role="status"><span class="sr-only">Loading</span></span>
+          <div id="load-failed" class="wrap" hidden>
+            <h1 class="t-2">GigShield didn't load</h1>
+            <p>Check your internet, then reload.<br /><span lang="hi">इंटरनेट जांचें, फिर दोबारा लोड करें।</span></p>
+            <a class="btn btn-rope" href="">Reload page</a>
+          </div>
+          <noscript>GigShield needs JavaScript. Turn it on in your browser settings, then reload.</noscript>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,11 +1,10 @@
 import planDetails from "../../data/planDetails.json";
+import { accountsOn } from "../../utils/accounts";
 import { getCityZones } from "../../utils/incomeRadar";
 import { getPersonaRiskProfile } from "../../utils/onboardingProfile";
 import { calculateWeeklyPremium } from "../../utils/pricing";
 import { getSession, saveSession } from "../../utils/session";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function buildWorkerId(authUserId, fallbackRiderId) {
   if (fallbackRiderId) {
@@ -56,7 +55,7 @@ function parseCoverageHours(value) {
 }
 
 export async function syncOnboardingToBackend(formData) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false, reason: "Backend persistence disabled" };
   }
 

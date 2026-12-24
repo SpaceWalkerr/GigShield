@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function mapAssessmentStatus(status) {
   if (status === "predictive-approved") {
@@ -43,7 +42,7 @@ function mapRowToAssessment(row) {
 }
 
 export async function savePredictiveAssessmentToBackend(assessment, options = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false };
   }
 
@@ -96,7 +95,7 @@ export async function savePredictiveAssessmentToBackend(assessment, options = {}
 export async function fetchPredictiveAssessmentsFromBackend(options = {}) {
   const { workerId, limit = 50 } = options;
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return [];
   }
 

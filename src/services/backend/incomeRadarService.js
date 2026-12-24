@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function mapRowToRadar(row) {
   return {
@@ -33,7 +32,7 @@ function mapRowToRadar(row) {
 }
 
 export async function saveIncomeRadarSnapshot(radar, options = {}) {
-  if (!backendEnabled || !radar) {
+  if (!accountsOn || !radar) {
     return { ok: true, backend: false };
   }
 
@@ -80,7 +79,7 @@ export async function saveIncomeRadarSnapshot(radar, options = {}) {
 export async function fetchLatestIncomeRadarSnapshot(options = {}) {
   const { city } = options;
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return null;
   }
 

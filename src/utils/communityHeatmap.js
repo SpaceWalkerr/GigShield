@@ -1,7 +1,7 @@
+import { accountsOn } from "./accounts";
 import { supabase } from "./supabase";
 import { getPredictiveAssessments } from "./predictiveSafetyNet";
 
-const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
 const sampleCities = ["Bengaluru", "New Delhi", "Mumbai", "Hyderabad", "Pune", "Chennai", "Kolkata", "Ahmedabad"];
 
 function clamp(value, min, max) {
@@ -75,7 +75,7 @@ function buildSample() {
 export async function getCommunityHeatmap(options = {}) {
   const { limit = 500 } = options;
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return buildSample();
   }
 
