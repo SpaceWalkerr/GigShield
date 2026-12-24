@@ -264,7 +264,7 @@ export default function ProfilePage() {
                 <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500">
                   {selectLabel(languageMode, "Work Pattern", "वर्क पैटर्न")}
                 </p>
-                <p className="mt-2 text-sm font-black text-white">{session?.workPattern || "peak_hours"}</p>
+                <p className="mt-2 text-sm font-black text-white">{workPatterns.find((pattern) => pattern.id === (session?.workPattern || "peak_hours"))?.label}</p>
               </div>
             </div>
           </AppSurface>

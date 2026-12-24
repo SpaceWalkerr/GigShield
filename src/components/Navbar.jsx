@@ -60,7 +60,7 @@ export default function Navbar() {
             GIGSHIELD
           </button>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1">
               {navItems.map((item) => {
                 const active = isNavItemActive(item.path);
@@ -127,16 +127,13 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 lg:hidden">
-            <LanguageToggle
-              languageMode={languageMode}
-              setLanguageMode={setLanguageMode}
-            />
+          <div className="flex items-center gap-2 xl:hidden">
             <button
               type="button"
               onClick={() => setMenuOpen((value) => !value)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white"
               aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={menuOpen}
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -144,7 +141,7 @@ export default function Navbar() {
         </div>
 
         {menuOpen ? (
-          <div className="mt-3 rounded-[1.2rem] border border-white/10 bg-white/[0.04] p-3 lg:hidden">
+          <div className="mt-3 max-h-[calc(100svh-7rem)] overflow-y-auto border-t border-white/10 pt-3 xl:hidden">
             <div className="grid gap-2">
               {user ? (
                 <button
@@ -180,7 +177,12 @@ export default function Navbar() {
                 );
               })}
             </div>
-            <div className="mt-3">
+            <div className="mt-3 grid gap-3">
+              <LanguageToggle
+                languageMode={languageMode}
+                setLanguageMode={setLanguageMode}
+                fullWidth
+              />
               {user ? (
                 <button
                   type="button"

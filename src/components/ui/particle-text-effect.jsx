@@ -302,14 +302,6 @@ export function ParticleTextEffect({ words = DEFAULT_WORDS, className = "" }) {
         className="relative z-10 block w-full rounded-[2rem]"
         style={{ height: "auto" }}
       />
-      <div className="border-t border-white/8 px-5 py-4 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-cyan-200">
-          Particle Signal Layer
-        </p>
-        <p className="mt-2 text-sm text-zinc-300">
-          A living brand canvas for GigShield’s AI-led protection story.
-        </p>
-      </div>
     </div>
   );
 }

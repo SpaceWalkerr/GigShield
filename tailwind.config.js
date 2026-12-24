@@ -3,6 +3,13 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // Used across the app (e.g. border-white/8) but missing from Tailwind's
+      // default scale, which made those borders fall back to near-white.
+      opacity: {
+        4: "0.04",
+        6: "0.06",
+        8: "0.08",
+      },
       colors: {
         coal: {
           50: "#f7f7f4",

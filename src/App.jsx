@@ -60,36 +60,33 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-[60vh] flex-col items-center justify-center text-center p-12 bg-white rounded-3xl m-8 shadow-xl border border-gray-100">
-          <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-8 w-8"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-              />
-            </svg>
-          </div>
-          <h2 className="text-3xl font-black text-gray-900 mb-2">
-            Something went wrong
+        <div
+          role="alert"
+          className="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center px-6 pb-16 pt-28 text-white"
+        >
+          <h2 className="text-3xl font-black tracking-tight">
+            This page didn&apos;t load
           </h2>
-          <p className="text-gray-500 mb-8 max-w-md font-medium">
-            We encountered an unexpected error while loading this page. Our team
-            has been notified.
+          <p className="mt-3 text-base leading-7 text-zinc-300">
+            Check your connection, then reload. If it keeps happening, go back
+            to the home page and try again from there.
           </p>
-          <button
-            onClick={() => (window.location.href = "/")}
-            className="rounded-full bg-[#1a2229] px-8 py-3 text-sm font-bold text-white shadow-xl hover:bg-black transition-all"
-          >
-            Take Me Home
-          </button>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="min-h-12 rounded-xl bg-cyan-300 px-6 font-semibold text-zinc-950 transition-colors hover:bg-cyan-200"
+            >
+              Reload page
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.assign(import.meta.env.BASE_URL)}
+              className="min-h-12 rounded-xl border border-white/15 bg-white/5 px-6 font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Go to home page
+            </button>
+          </div>
         </div>
       );
     }

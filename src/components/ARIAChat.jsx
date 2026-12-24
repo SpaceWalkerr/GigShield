@@ -153,11 +153,11 @@ export default function ARIAChat({ session, riskLevel }) {
   return (
     <>
       {/* ── Floating Button ────────────────────────────────────────────────── */}
-      <div className="fixed bottom-6 right-6 z-[9999] group">
+      <div className="group fixed bottom-3 right-3 z-[90] sm:bottom-6 sm:right-6">
         <button
           id="aria-chat-toggle"
           onClick={() => setOpen((v) => !v)}
-          className={`relative w-24 h-24 rounded-full transition-all duration-500 active:scale-95 ${
+          className={`relative h-16 w-16 rounded-full border border-white/10 bg-[#0f1116] sm:h-24 sm:w-24 sm:border-transparent sm:bg-transparent transition-all duration-500 active:scale-95 ${
             open ? "scale-90" : "hover:scale-110"
           }`}
           aria-label="Open CookieByte chat"

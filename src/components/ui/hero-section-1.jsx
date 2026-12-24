@@ -65,19 +65,33 @@ export function HeroSection() {
                 </div>
               </Link>
 
-              <div className="mt-8 max-w-4xl lg:mt-10">
-                <h1 className="text-balance text-5xl font-black tracking-[-0.06em] text-white md:text-7xl xl:text-[5.3rem]">
+              <div className="mt-6 max-w-4xl">
+                <h1 className="text-balance text-5xl font-black tracking-[-0.06em] text-white md:text-6xl xl:text-7xl">
                   Weekly income protection for every disrupted delivery shift.
                 </h1>
               </div>
 
-              <p className="mx-auto mt-8 max-w-2xl text-balance text-lg leading-8 text-zinc-300 lg:mx-0">
+              <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-8 text-zinc-300 lg:mx-0">
                 GigShield helps delivery workers stay protected when rain, AQI,
                 or platform outages cut earning hours. Weekly plans, automated
                 triggers, fraud checks, and Income Radar work together in one
                 rider-first protection system.
               </p>
 
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+                <Link
+                  to="/get-protected"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-cyan-300 px-6 text-base font-semibold text-zinc-950 transition-colors hover:bg-cyan-200"
+                >
+                  Get protected
+                </Link>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  Open dashboard
+                </Link>
+              </div>
             </div>
 
             <div className="relative order-2 min-h-[48vh] lg:min-h-[74vh]">
@@ -86,6 +100,15 @@ export function HeroSection() {
                 <SplineScene
                   scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
                   className="h-full w-full"
+                  fallback={
+                    <div className="flex h-full w-full items-center justify-center">
+                      <img
+                        src={`${import.meta.env.BASE_URL}rider.png`}
+                        alt="Delivery rider on a scooter"
+                        className="aspect-square w-[min(72%,24rem)] rounded-full object-cover"
+                      />
+                    </div>
+                  }
                 />
               </div>
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_18%,rgba(3,6,10,0.1)_62%,rgba(3,6,10,0.28)_100%)]" />
@@ -149,15 +172,12 @@ export function HeroSection() {
       <section className="relative z-10 border-t border-white/5 bg-[#06090d] py-16 md:py-20">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
           <div className="mb-8 text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-cyan-200">
-              Particle Signal Layer
-            </p>
-            <h2 className="mt-4 text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl">
-              GigShield&apos;s dynamic brand canvas now sits right after the hero.
+            <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl">
+              Rain, bad air or an app outage shouldn&apos;t cost you a week.
             </h2>
             <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-zinc-300">
-              This keeps the hero free for the next visual direction while preserving the
-              particle effect as a premium storytelling section in the landing flow.
+              GigShield watches for disruptions while you ride, and starts your payout
+              when one cuts into your earning hours.
             </p>
           </div>
 
