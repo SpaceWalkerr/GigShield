@@ -47,8 +47,8 @@ async function getRealWeather(lat, lon) {
     const feels = d.hourly?.apparent_temperature?.[hour] ?? temp;
 
     let condition = 'clear';
-    if (code >= 51 && code <= 67)  condition = 'rain';
-    else if (code >= 71 && code <= 77) condition = 'snow';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) condition = 'rain';
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) condition = 'snow';
     else if (code >= 95)           condition = 'thunderstorm';
     else if (code >= 1 && code <= 3)   condition = 'clouds';
 
@@ -383,12 +383,15 @@ Your personality: warm, knowledgeable, concise, and empathetic. You speak like a
 
 About GigShield:
 - Parametric insurance: payouts are triggered automatically by environmental/platform events — no manual claims needed
-- Trigger events: Heavy Rain, Extreme Heat (>40°C), Poor AQI (4+/5), High Wind (>40 km/h), Platform Outages
-- Plans: Basic (₹89/week), Standard (₹129/week), Pro (₹189/week)
-- Payouts: ₹500–₹1,500 per event depending on plan
-- Coverage: 24/7 across all active delivery platforms
-- Premium adjusts dynamically based on real-time risk
-- Zero paperwork: everything is automatic
+- Seven trigger events: heavy rain, heatwave (above 40°C, or feels like more than 42°C), bad air (AQI level 4 or 5 out of 5), app outage, sudden curfew, local strike, zone closed
+- Plans (keep in step with src/data/planDetails.json and src/utils/payout.js):
+  - Basic: ₹79 a week, covers 7 am to 10 pm, pays up to ₹300 a day
+  - Standard: ₹129 a week, covers 6 am to 11 pm, pays up to ₹650 a day
+  - Pro: ₹179 a week, covers day and night, pays up to ₹1,000 a day
+- Fixed payouts for Basic / Standard / Pro: heavy rain ₹280/₹430/₹620, heatwave ₹240/₹390/₹560, bad air ₹260/₹410/₹590, app outage ₹300/₹470/₹700, curfew ₹270/₹420/₹610, strike ₹230/₹360/₹540, zone closed ₹250/₹390/₹580
+- Weekly price: the plan, plus ₹12 for each extra delivery app, plus 10% at medium risk or 25% at high risk
+- Before a payout the rider copies one hand sign for the camera and must be within 80 km of their city
+- This is a demo: nothing is charged and no real money moves
 
 Common questions you can help with:
 - How do I know if my claim was triggered?
@@ -419,19 +422,19 @@ app.post('/api/chat', async (req, res) => {
     // Mock Response if no API key is present — keeps the demo fully functional
     if (!GROQ_API_KEY || GROQ_API_KEY === 'YOUR_GROQ_API_KEY_HERE') {
       const userLastMsg = messages[messages.length - 1]?.content?.toLowerCase() || "";
-      let reply = `I'm currently in 'offline mode' (missing API key), but I can still tell you that GigShield is India's first parametric protection for riders like you! 🛡️`;
+      let reply = `I can't answer that one yet. Ask me about plans, payouts or what's covered.`;
       
       if (userLastMsg.includes("rain") || userLastMsg.includes("weather")) {
         reply = "GigShield uses real-time weather data to trigger automatic payouts during heavy rain. No paperwork needed! 🌧️💰";
       } else if (userLastMsg.includes("plan") || userLastMsg.includes("cost")) {
-        reply = "We have Basic (₹89), Standard (₹129), and Pro (₹189) weekly plans to fit every rider's needs. ⚡";
+        reply = "We have Basic (₹79), Standard (₹129), and Pro (₹179) weekly plans to fit every rider's needs. ⚡";
       } else if (userLastMsg.includes("payout") || userLastMsg.includes("money")) {
         reply = "Payouts are sent to your linked wallet as soon as a trigger (like extreme heat or rain) is confirmed by our risk engine! 💸";
       }
 
       // Artificial delay for realism
       await new Promise(r => setTimeout(r, 800));
-      return res.status(200).json({ reply });
+      return res.status(200).json({ reply, offline: true });
     }
 
     // Inject live context as a system note
@@ -461,7 +464,7 @@ app.post('/api/chat', async (req, res) => {
       const errText = await groqRes.text();
       console.error('[ARIA] Groq error:', errText);
       // Fallback for quota/auth errors
-      return res.status(200).json({ reply: "I'm having a little trouble connecting to my brain right now, but GigShield is still active! 🛡️ Need help with a payout? Send us a mail at support@gigshield.app." });
+      return res.status(200).json({ reply: "I'm having a little trouble connecting to my brain right now, but GigShield is still active! 🛡️ Need help with a payout? Send us a mail at support@gigshield.app.", offline: true });
     }
 
     const data = await groqRes.json();
@@ -474,7 +477,7 @@ app.post('/api/chat', async (req, res) => {
 
   } catch (err) {
     console.error('[CookieByte] Unexpected error:', err);
-    return res.status(200).json({ reply: "CookieByte is resting right now. For emergency support, check your dashboard's automation panel! ⚡" });
+    return res.status(200).json({ reply: "CookieByte is resting right now. For emergency support, check your dashboard's automation panel! ⚡", offline: true });
   }
 });
 

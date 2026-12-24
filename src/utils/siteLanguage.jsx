@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { languageModes } from "./i18n";
+import { SiteLanguageContext } from "./siteLanguageContext";
 
 const siteLanguageStorageKey = "gigshieldLanguageMode";
 
@@ -20,16 +21,13 @@ function sanitizeLanguageMode(value) {
   return languageModes.ENGLISH;
 }
 
-export function getStoredLanguageMode() {
+function getStoredLanguageMode() {
   if (typeof window === "undefined") {
     return languageModes.ENGLISH;
   }
   const stored = window.localStorage.getItem(siteLanguageStorageKey);
   return sanitizeLanguageMode(stored);
 }
-
-// ─── Context ────────────────────────────────────────────────────────────────
-export const SiteLanguageContext = createContext(null);
 
 export function SiteLanguageProvider({ children }) {
   const [languageMode, setLanguageModeRaw] = useState(getStoredLanguageMode);
@@ -72,12 +70,3 @@ export function SiteLanguageProvider({ children }) {
     </SiteLanguageContext.Provider>
   );
 }
-
-export function useSiteLanguage() {
-  const ctx = useContext(SiteLanguageContext);
-  if (!ctx) {
-    throw new Error("useSiteLanguage must be used inside <SiteLanguageProvider>");
-  }
-  return ctx;
-}
-

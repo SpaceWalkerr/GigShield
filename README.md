@@ -81,8 +81,8 @@ GigShield covers **income loss only**, triggered by verified external disruption
 ✅ Heavy rainfall reducing safe work hours  
 ✅ Hazardous AQI making outdoor delivery unsafe  
 ✅ Extreme heat reducing productive shift duration  
-✅ Severe traffic slowdowns impacting order completion  
 ✅ Platform outages blocking order flow  
+✅ Sudden curfews, local strikes and closed work zones  
 
 **What we intentionally DON'T cover:** health claims, life cover, accidents, or vehicle repair.  
 *Why?* Because we focus laser-sharp on the one thing delivery workers need most: **income protection**.
@@ -133,7 +133,7 @@ Choose Basic / Standard / Pro. Each plan defines weekly premium, covered disrupt
 GigShield learns your city risk, work style, earnings dependency, platform count, disruption exposure, and fraud posture—used to calibrate recommendations and support logic.
 
 ### 🎯 4. **Parametric Trigger Automation**
-Real-time monitoring of weather, AQI, traffic, platform status. When a trigger fires, system validates policy eligibility, coverage hours, daily caps, fraud signals, and payout rules—automatically.
+Real-time monitoring of weather, AQI and platform status, plus curfews, strikes and zone closures. When a trigger fires, system validates policy eligibility, coverage hours, daily caps, fraud signals, and payout rules—automatically.
 
 ### 💰 5. **Zero-Touch Claims & Payouts**
 Disruption detected → Claim initiated → Fraud checked → Payout status advances through lifecycle (pending-verification → verified → processing → settled).
@@ -152,9 +152,9 @@ Workers see earnings protected, support remaining, trigger status, payout histor
 
 | Plan | Weekly Price | Payout Cap | Coverage Hours | Best For |
 |------|-------------|-----------|----------------|----------|
-| **Basic** | ₹79 | ₹400/day | 4 hrs/day | Light riders |
-| **Standard** | ₹129 | ₹800/day | 8 hrs/day | Full-time riders |
-| **Pro** | ₹179 | ₹1,200/day | 12 hrs/day | Multi-platform hustlers |
+| **Basic** | ₹79 | ₹300/day | 7 am – 10 pm | Light riders |
+| **Standard** | ₹129 | ₹650/day | 6 am – 11 pm | Full-time riders |
+| **Pro** | ₹179 | ₹1,000/day | Day and night | Multi-platform hustlers |
 
 Dynamic premiums adjust based on linked platforms, risk level, and persona signals. **What you pay is transparent, fair, and calculated just for you.**
 
@@ -167,7 +167,7 @@ GigShield monitors **external, verifiable disruption signals**:
 - 🌧️ **Rainfall:** Heavy rain crossing city threshold → reduced order volume + unsafe routes
 - 🌫️ **Air Quality:** AQI entering hazard zone → outdoor work becomes unsafe  
 - 🔥 **Heat Stress:** Extreme temperatures → lower productivity + shorter shifts
-- 🚗 **Traffic Slowdown:** Severe congestion → order completion drops  
+- 🚧 **Curfew, strike or closed zone:** Roads or pickups blocked → no way to work  
 - ⚠️ **Platform Outage:** Zomato/Swiggy/Blinkit downtime → no order flow
 
 **Each trigger is parametric:** No claims adjuster needed. Signal fires → proof is automated. Payment flows.

@@ -149,15 +149,22 @@ export function useOperations({ session }) {
         setSweep(next);
         if (byHand || next.claimsCount || next.payoutsCount) {
           const say = words.current;
+          const stopped = next.scans.filter((scan) => String(scan.riskLevel).toLowerCase() === "high").length;
           pushNotification({
             type: "info",
             category: "alerts",
             title: say("Sweep finished", "जांच पूरी हुई", "Sweep poora hua"),
-            message: say(
-              `${next.scans.length} cities checked, ${next.claimsCount} claims and ${next.payoutsCount} payouts started.`,
-              `${next.scans.length} शहर जांचे, ${next.claimsCount} क्लेम और ${next.payoutsCount} भुगतान शुरू हुए।`,
-              `${next.scans.length} shehar check hue, ${next.claimsCount} claims aur ${next.payoutsCount} payouts shuru hue.`,
-            ),
+            message: next.claimsCount || next.payoutsCount
+              ? say(
+                  `${next.scans.length} cities checked, ${next.claimsCount} claims and ${next.payoutsCount} payouts started.`,
+                  `${next.scans.length} शहर जांचे, ${next.claimsCount} क्लेम और ${next.payoutsCount} भुगतान शुरू हुए।`,
+                  `${next.scans.length} shehar check hue, ${next.claimsCount} claims aur ${next.payoutsCount} payouts shuru hue.`,
+                )
+              : say(
+                  `${next.scans.length} cities checked. Work has stopped in ${stopped}.`,
+                  `${next.scans.length} शहर जांचे। ${stopped} में काम रुका है।`,
+                  `${next.scans.length} shehar check hue. ${stopped} mein kaam ruka hai.`,
+                ),
           });
         }
         void loadInsights();

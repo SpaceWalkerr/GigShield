@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import LanguageToggle from "./LanguageToggle";
 import { Mark } from "./ui/icons";
 import { coverLinks, isActive, isAppPath, moreLinks, siteLinks } from "./shell/nav";
-import { useSiteLanguage } from "../utils/siteLanguage.jsx";
+import { useSiteLanguage } from "../utils/siteLanguageContext";
 import { useT } from "../hooks/useT";
 import { supabase } from "../utils/supabase";
 import { signOutSession } from "../services/backend/sessionService";

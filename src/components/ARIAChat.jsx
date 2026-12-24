@@ -2,15 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SendHorizontal, X } from "lucide-react";
 import { CookieByte } from "./ui/icons";
 import { onOpenChat } from "./shell/chatBus";
-import { getApiUrl } from "../utils/api";
+import { chatPlan, quickTopics, topicFor } from "../data/chatAnswers";
 import { useT } from "../hooks/useT";
+import { postToServer } from "../utils/api";
 
-const quickQuestions = [
-  ["Which weather starts a payout?", "किस मौसम में पैसा मिलता है?", "Kis mausam mein paisa milta hai?"],
-  ["How long does a payout take?", "पैसा आने में कितना समय लगता है?", "Paisa aane mein kitna time lagta hai?"],
-  ["Why did my weekly price change?", "मेरा साप्ताहिक दाम क्यों बदला?", "Mera weekly price kyun badla?"],
-  ["How do I change my plan?", "मैं अपना प्लान कैसे बदलूं?", "Main apna plan kaise badlun?"],
-];
+const pause = (ms) => new Promise((done) => window.setTimeout(done, ms));
 
 /** Replies use a little Markdown: **bold** and "- " lists. Nothing else is needed. */
 function inline(text) {
@@ -56,7 +52,6 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [unread, setUnread] = useState(0);
   const [aside, setAside] = useState(false);
   const dialogRef = useRef(null);
@@ -69,7 +64,8 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
     setUnread(0);
-    inputRef.current?.focus({ preventScroll: true });
+    // On a touch screen the keyboard would cover the questions to pick from
+    if (!window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => onOpenChat(open), [open]);
@@ -89,49 +85,49 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
-  }, [messages, loading, error]);
+  }, [messages, loading]);
 
-  const sendMessage = async (preset) => {
-    const text = (preset || input).trim();
+  /**
+   * Known questions are answered here, from the app's own numbers. Anything else
+   * goes to the chat server, if there is one, and falls back to the closest topic.
+   */
+  const answer = async (text, history, topic) => {
+    const plan = chatPlan(session);
+    if (topic) {
+      await pause(350);
+      return { content: topic.answer(t, plan), topic: topic.id };
+    }
+    const guess = topicFor(text);
+    try {
+      const json = await postToServer("/api/chat", { messages: history, workerName: session?.name, riskLevel });
+      if (json.reply && !json.offline) return { content: json.reply };
+    } catch (error) {
+      console.info("[Chat] Answering without the server:", error.message);
+    }
+    if (guess) return { content: guess.answer(t, plan), topic: guess.id };
+    return {
+      content: t("I can't answer that one yet. Try one of these:", "इसका जवाब अभी मेरे पास नहीं है। इनमें से पूछें:", "Iska jawab abhi mere paas nahin hai. Inmein se pucho:"),
+      unsure: true,
+    };
+  };
+
+  const send = async (text, topic) => {
     if (!text || loading) return;
-
     const next = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
     setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(getApiUrl("/api/chat"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, workerName: session?.name, riskLevel }),
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.reply) throw new Error(data?.error || "unavailable");
-      setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
-      if (!dialogRef.current?.open) setUnread((count) => count + 1);
-    } catch {
-      setError(
-        t(
-          "CookieByte can't answer right now. Check your connection and send it again.",
-          "CookieByte अभी जवाब नहीं दे पा रहा। कनेक्शन जांचें और दोबारा भेजें।",
-          "CookieByte abhi jawab nahin de pa raha. Connection check karo aur dobara bhejo.",
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
+    const reply = await answer(text, next.map(({ role, content }) => ({ role, content })), topic);
+    setMessages((current) => [...current, { role: "assistant", ...reply }]);
+    setLoading(false);
+    if (!dialogRef.current?.open) setUnread((count) => count + 1);
   };
 
-  const retry = () => {
-    const last = messages[messages.length - 1];
-    if (last?.role !== "user") return;
-    setMessages((current) => current.slice(0, -1));
-    setInput(last.content);
-    setError("");
-    inputRef.current?.focus();
-  };
+  // Offer what hasn't been asked yet, so nobody has to type on a phone
+  const answered = messages.map((message) => message.topic);
+  const left = quickTopics.filter((topic) => !answered.includes(topic.id));
+  const last = messages[messages.length - 1];
+  const offers = loading ? [] : last?.unsure && left.length === 0 ? quickTopics : messages.length ? left.slice(0, 3) : left;
 
   return (
     <>
@@ -189,27 +185,13 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
             </div>
           ) : null}
 
-          {error ? (
-            <div className="note" data-level="stop" role="alert">
-              <div>
-                <p>{error}</p>
-                <button type="button" className="link" onClick={retry}>
-                  {t("Edit and send again", "बदलकर दोबारा भेजें", "Badal kar dobara bhejo")}
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {messages.length === 0 ? (
+          {offers.length ? (
             <div className="chat-quick">
-              {quickQuestions.map((question) => {
-                const text = t(...question);
-                return (
-                  <button key={question[0]} type="button" onClick={() => sendMessage(text)}>
-                    {text}
-                  </button>
-                );
-              })}
+              {offers.map((topic) => (
+                <button key={topic.id} type="button" onClick={() => send(t(...topic.ask), topic)}>
+                  {t(...topic.ask)}
+                </button>
+              ))}
             </div>
           ) : null}
           <div ref={endRef} />
@@ -219,7 +201,7 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
           className="chat-form"
           onSubmit={(event) => {
             event.preventDefault();
-            sendMessage();
+            send(input.trim());
           }}
         >
           <label htmlFor="chat-input" className="sr-only">
@@ -236,7 +218,7 @@ export default function ARIAChat({ session, riskLevel, button = true }) {
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
-                sendMessage();
+                send(input.trim());
               }
             }}
           />

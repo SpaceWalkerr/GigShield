@@ -1,4 +1,4 @@
-import { getApiUrl } from "../../utils/api";
+import { scanCities } from "../../lib/gigshieldApi";
 import { getCityZones } from "../../utils/incomeRadar";
 import { expireStaleTriggerEvents, syncTriggerEventToBackend } from "./triggerEventService";
 import { generateAutomaticClaimsFromSweeps } from "./claimAutomationService";
@@ -30,25 +30,7 @@ function resolveImpactedZone(scan) {
 export async function runSignalIngestionSweep(options = {}) {
   const expiryResult = await expireStaleTriggerEvents({ maxAgeHours: 4 });
 
-  const response = await fetch(getApiUrl("/api/automation/signal-sweep"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      cities: options.cities || defaultCities,
-    }),
-  });
-
-  if (!response.ok) {
-    const text = await response.text().catch(() => "");
-    throw new Error(`Signal sweep failed ${response.status}${text ? `: ${text}` : ""}`);
-  }
-
-  const json = await response.json();
-  if (!json?.success) {
-    throw new Error(json?.error || "Signal sweep was unsuccessful");
-  }
-
-  const scans = Array.isArray(json?.data?.scans) ? json.data.scans : [];
+  const { scannedAt, scans } = await scanCities(options.cities || defaultCities);
   const enrichedScans = scans.map((scan) => {
     const impactedZone = resolveImpactedZone(scan);
     return {
@@ -102,7 +84,7 @@ export async function runSignalIngestionSweep(options = {}) {
   });
 
   return {
-    scannedAt: json?.data?.scannedAt || new Date().toISOString(),
+    scannedAt: scannedAt || new Date().toISOString(),
     scans: enrichedScans,
     syncedCount: syncResults.filter((result) => result?.ok && result?.backend).length,
     expiredCount: expiryResult?.expiredCount || 0,

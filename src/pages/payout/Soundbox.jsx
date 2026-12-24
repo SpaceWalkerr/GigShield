@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { useT } from "../../hooks/useT";
 import { formatCurrency } from "../../utils/format";
-import { useSiteLanguage } from "../../utils/siteLanguage.jsx";
+import { useSiteLanguage } from "../../utils/siteLanguageContext";
 import { languageModes } from "../../utils/i18n";
 import PayoutFacts from "./PayoutFacts";
 

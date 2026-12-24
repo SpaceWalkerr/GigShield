@@ -1,8 +1,12 @@
 import { triggerCopy } from "../../data/triggerCopy";
 import { cityName } from "../../data/cityPlaces";
+import { airWords, skyWord, weatherCopy } from "../../data/weatherCopy";
 import { useT } from "../../hooks/useT";
 import { formatCurrency } from "../../utils/format";
 import { onDate } from "../../utils/when";
+
+// Saved events, claims and payouts all need the rider accounts to be connected
+const accountsOn = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 const riskWord = {
   low: ["go", ["Clear", "साफ", "Clear"]],
@@ -44,15 +48,24 @@ export default function Sweeps({ ops }) {
           <section>
             <h2 className="t-2">{t("What it found", "क्या मिला", "Kya mila")}</h2>
             <p className="soft">
-              {t(
-                `${onDate(sweep.scannedAt, t, true)}. ${sweep.syncedCount} saved, ${sweep.expiredCount} old ones closed.`,
-                `${onDate(sweep.scannedAt, t, true)}। ${sweep.syncedCount} सेव हुए, ${sweep.expiredCount} पुराने बंद हुए।`,
-                `${onDate(sweep.scannedAt, t, true)}. ${sweep.syncedCount} save hue, ${sweep.expiredCount} purane band hue.`,
-              )}
+              {onDate(sweep.scannedAt, t, true)}
+              {accountsOn
+                ? t(
+                    `. ${sweep.syncedCount} saved, ${sweep.expiredCount} old ones closed.`,
+                    `। ${sweep.syncedCount} सेव हुए, ${sweep.expiredCount} पुराने बंद हुए।`,
+                    `. ${sweep.syncedCount} save hue, ${sweep.expiredCount} purane band hue.`,
+                  )
+                : null}
             </p>
             <ul className="rows scan-rows">
               {sweep.scans.map((scan) => {
                 const [level, word] = riskWord[String(scan.riskLevel || "low").toLowerCase()] || riskWord.low;
+                const cause = triggerCopy[scan.triggerKey];
+                const reading = [
+                  Number.isFinite(scan.weather?.temperature) ? `${Math.round(scan.weather.temperature)}°C` : null,
+                  scan.weather?.condition ? t(...skyWord(scan.weather.condition)).toLowerCase() : null,
+                  scan.aqi ? t(`air ${airWords[scan.aqi][0].toLowerCase()} (${scan.aqi}/5)`, `हवा ${airWords[scan.aqi][1]} (${scan.aqi}/5)`, `hawa ${airWords[scan.aqi][2].toLowerCase()} (${scan.aqi}/5)`) : null,
+                ].filter(Boolean);
                 return (
                   <li key={`${scan.city}-${scan.scannedAt}`}>
                     <h3 className="t-4">{cityName(scan.city, t)}</h3>
@@ -60,8 +73,8 @@ export default function Sweeps({ ops }) {
                       {t(...word)}
                     </span>
                     <p className="soft">
-                      {scan.triggerKey && triggerCopy[scan.triggerKey] ? `${t(...triggerCopy[scan.triggerKey].name)}${scan.zoneName ? `, ${scan.zoneName}` : ""}. ` : ""}
-                      {scan.notification}
+                      {cause ? `${t(...cause.name)}${scan.zoneName ? `, ${scan.zoneName}` : ""}. ` : `${t(...(weatherCopy[scan.triggerType] || weatherCopy.none).title)}. `}
+                      {reading.join(", ")}
                     </p>
                     <span className="num muted">{t(`${scan.confidence}% sure`, `${scan.confidence}% पक्का`, `${scan.confidence}% sure`)}</span>
                   </li>
@@ -90,7 +103,15 @@ export default function Sweeps({ ops }) {
                 ))}
               </ul>
             ) : (
-              <p className="soft">{t("No claims or payouts. Nobody's zone was hit.", "कोई क्लेम या भुगतान नहीं। किसी का ज़ोन प्रभावित नहीं हुआ।", "Koi claim ya payout nahin. Kisi ka zone hit nahin hua.")}</p>
+              <p className="soft">
+                {accountsOn
+                  ? t("No claims or payouts. Nobody's zone was hit.", "कोई क्लेम या भुगतान नहीं। किसी का ज़ोन प्रभावित नहीं हुआ।", "Koi claim ya payout nahin. Kisi ka zone hit nahin hua.")
+                  : t(
+                      "Nothing yet. A check starts claims for riders in that zone once rider accounts are connected.",
+                      "अभी कुछ नहीं। राइडर खाते जुड़ने पर जांच उस ज़ोन के राइडर्स के क्लेम शुरू करती है।",
+                      "Abhi kuch nahin. Rider accounts judne par check us zone ke riders ke claims shuru karta hai.",
+                    )}
+              </p>
             )}
           </section>
         </>

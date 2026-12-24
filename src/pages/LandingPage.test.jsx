@@ -5,7 +5,7 @@ import { cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import LandingPage from "./LandingPage";
 
-vi.mock("../utils/siteLanguage.jsx", () => ({
+vi.mock("../utils/siteLanguageContext", () => ({
   useSiteLanguage: () => ({ languageMode: "english", setLanguageMode: vi.fn() }),
 }));
 
