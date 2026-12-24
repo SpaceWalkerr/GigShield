@@ -548,6 +548,12 @@
   font-weight: 700;
   box-shadow: 0 8px 24px rgb(8 30 60 / 0.3);
   cursor: pointer;
+  transition: transform 300ms var(--ease-out);
+}
+@media (max-width: 63.99rem) {
+  .chat-fab[data-aside]:not(:focus-visible) {
+    transform: translateY(calc(100% + 2rem));
+  }
 }
 .chat-fab > .label {
   max-width: 0;

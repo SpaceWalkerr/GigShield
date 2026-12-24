@@ -1,133 +1,223 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, Activity, ScanFace, Lock, TrendingDown, CheckCircle2 } from "lucide-react";
-import { selectLabel } from "../utils/i18n";
-import { useSiteLanguage } from "../utils/siteLanguage.jsx";
-import {
-  MarketingPageShell,
-  MarketingSection,
-  SurfaceCard,
-} from "@/components/ui/marketing-page-shell";
+import PageCover from "../components/shell/PageCover";
+import TarpClose from "../components/ui/TarpClose";
+import TarpStage from "../components/ui/TarpStage";
+import { useT } from "../hooks/useT";
+import { getRiskLevelFromScore } from "../utils/fraud";
+import "./fraud/fraud.css";
 
-const fraudSignals = [
-  { icon: <Activity className="w-5 h-5" />, name: { en: "Behavior risk score", hi: "व्यवहार जोखिम स्कोर" }, detail: { en: "GigShield assigns a risk score from activity patterns and trigger behavior.", hi: "GigShield गतिविधि पैटर्न और ट्रिगर व्यवहार से जोखिम स्कोर निर्दिष्ट करता है।" } },
-  { icon: <ScanFace className="w-5 h-5" />, name: { en: "Persona simulation", hi: "पर्सोना सिमुलेशन" }, detail: { en: "Dashboard can switch Normal and Suspicious personas for fraud testing.", hi: "डैशबोर्ड धोखाधड़ी परीक्षण के लिए पर्सोना बदल सकता है।" } },
-  { icon: <Lock className="w-5 h-5" />, name: { en: "Verification gate", hi: "सत्यापन गेट" }, detail: { en: "High-risk sessions are paused until selfie gesture verification is completed.", hi: "सेल्फी सत्यापन पूरा होने तक उच्च-जोखिम सत्र रोके जाते हैं।" } },
-  { icon: <TrendingDown className="w-5 h-5" />, name: { en: "Payout safety lock", hi: "पेआउट सुरक्षा लॉक" }, detail: { en: "Suspicious payout attempts are blocked with clear reason messages.", hi: "संदिग्ध भुगतान प्रयासों को स्पष्ट कारण संदेशों के साथ रोका जाता है।" } },
-];
-
-const controlMatrix = [
-  {
-    title: { en: "Anomaly detection", hi: "अनियमितता पहचान" },
-    detail: { en: "Risk scoring flags sudden trigger spikes, abnormal request patterns, and suspicious claim velocity.", hi: "रिस्क स्कोरिंग अचानक ट्रिगर स्पाइक और संदिग्ध पैटर्न को फ्लैग करती है।" },
-  },
-  {
-    title: { en: "Location validation", hi: "लोकेशन सत्यापन" },
-    detail: { en: "Live geolocation is checked against the worker's expected city zone before payout release.", hi: "भुगतान से पहले लाइव लोकेशन को अपेक्षित शहर क्षेत्र से मिलाया जाता है।" },
-  },
-  {
-    title: { en: "Activity validation", hi: "गतिविधि सत्यापन" },
-    detail: { en: "Delivery activity context and persona behavior are reviewed so only genuine worker sessions pass automatically.", hi: "सिर्फ असली वर्कर सत्रों को पास करने के लिए गतिविधि संदर्भ की समीक्षा की जाती है।" },
-  },
-  {
-    title: { en: "Duplicate claim prevention", hi: "डुप्लिकेट क्लेम रोकथाम" },
-    detail: { en: "Cooldown and de-duplication rules stop repeated claims for the same disruption event.", hi: "कूलडाउन और डी-डुप्लिकेशन नियम एक ही व्यवधान के लिए दोहराए गए क्लेम रोकते हैं।" },
-  },
-];
-
-const guardSteps = [
-  { step: { en: "Step 1", hi: "चरण 1" }, title: { en: "Monitor activity and triggers", hi: "गतिविधि और ट्रिगर की निगरानी" }, detail: { en: "System reads behavior patterns and event context continuously.", hi: "सिस्टम व्यवहार पैटर्न और घटना संदर्भ को लगातार पढ़ता है।" } },
-  { step: { en: "Step 2", hi: "चरण 2" }, title: { en: "Calculate risk level", hi: "जोखिम स्तर की गणना" }, detail: { en: "Score maps to Low, Medium, or High risk state.", hi: "स्कोर निम्न, मध्यम, या उच्च जोखिम अवस्था निर्धारित करता है।" } },
-  { step: { en: "Step 3", hi: "चरण 3" }, title: { en: "Apply safety rule", hi: "सुरक्षा नियम लागू करें" }, detail: { en: "Low/Medium risk can proceed; High risk requires selfie verification.", hi: "निम्न/मध्यम जोखिम आगे बढ़ सकता है; उच्च जोखिम के लिए सेल्फी सत्यापन।" } },
-  { step: { en: "Step 4", hi: "चरण 4" }, title: { en: "Allow or block payout", hi: "भुगतान की अनुमति या रोक" }, detail: { en: "Verified users continue, suspicious users are blocked until checks pass.", hi: "सत्यापित उपयोगकर्ता जारी रहते हैं, संदिग्ध रोके जाते हैं।" } },
-];
-
-const protectionBenefits = [
-  { en: "Honest delivery workers receive faster and safer payouts", hi: "ईमानदार डिलीवरी वर्कर्स को तेज़ और सुरक्षित भुगतान मिलता है" },
-  { en: "Fraudulent claims are reduced without harming genuine workers", hi: "असली वर्कर्स को नुकसान पहुँचाए बिना धोखाधड़ी कम होती है" },
-  { en: "Payout pool stays sustainable for long-term worker protection", hi: "भुगतान पूल दीर्घकालिक सुरक्षा के लिए टिकाऊ रहता है" },
-  { en: "Every blocked or paid decision is transparent on the dashboard", hi: "हर निर्णय डैशबोर्ड पर पारदर्शी है" },
-];
-
-function FraudGuardPage() {
-  const { languageMode } = useSiteLanguage();
-
-  return (
-    <MarketingPageShell
-      eyebrow={selectLabel(languageMode, "Fraud Protection Layer", "फ्रॉड सुरक्षा लेयर")}
-      title={selectLabel(languageMode, "How Fraud Guard protects", "Fraud Guard कैसे सुरक्षा करता है")}
-      highlight="GigShield."
-      description={selectLabel(languageMode, "Fraud Guard is the trust layer in GigShield. It uses risk scoring, verification gates, location checks, and moderation logic so payouts go to genuine delivery workers during genuine disruptions.", "Fraud Guard जोखिम स्कोरिंग, लोकेशन चेक और सत्यापन के साथ सही वर्कर्स तक भुगतान पहुंचाता है।")}
-      primaryAction={{ to: "/dashboard", label: selectLabel(languageMode, "Open Dashboard", "डैशबोर्ड खोलें") }}
-      secondaryAction={{ to: "/dashboard?trigger=heavy-rain", label: selectLabel(languageMode, "Open Fraud View", "फ्रॉड व्यू खोलें") }}
-      stats={[
-        { label: "Risk states", value: "Low / Medium / High", detail: "Behavior scoring changes how much friction a payout requires." },
-        { label: "Location", value: "Validated", detail: "Claim coordinates are checked against expected city zones." },
-        { label: "Duplicate control", value: "Dedup + cooldown", detail: "Repeated disruption claims are throttled and blocked." },
-        { label: "Outcome", value: "Fast + safe", detail: "Honest riders move fast while suspicious flows are reviewed." },
-      ]}
-    >
-      <MarketingSection title={selectLabel(languageMode, "Fraud Guard signals", "Fraud Guard संकेत")} caption="Signals">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {fraudSignals.map((s, i) => (
-            <SurfaceCard key={i}>
-              <div className="flex size-10 items-center justify-center rounded-xl bg-white/8 text-cyan-300">{s.icon}</div>
-              <h3 className="mt-4 text-base font-bold text-white">{selectLabel(languageMode, s.name.en, s.name.hi)}</h3>
-              <p className="mt-2 text-sm leading-7 text-zinc-300">{selectLabel(languageMode, s.detail.en, s.detail.hi)}</p>
-            </SurfaceCard>
-          ))}
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "Decision flow", "निर्णय प्रवाह")} caption="Flow">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {guardSteps.map((item, i) => (
-            <SurfaceCard key={i}>
-              <div className="flex size-10 items-center justify-center rounded-xl bg-cyan-300 text-sm font-bold text-zinc-950">{i + 1}</div>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, item.step.en, item.step.hi)}</p>
-              <h3 className="mt-2 text-base font-bold text-white">{selectLabel(languageMode, item.title.en, item.title.hi)}</h3>
-              <p className="mt-2 text-sm leading-7 text-zinc-300">{selectLabel(languageMode, item.detail.en, item.detail.hi)}</p>
-            </SurfaceCard>
-          ))}
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "Fraud control matrix", "फ्रॉड नियंत्रण मैट्रिक्स")} caption="Controls">
-        <div className="grid sm:grid-cols-2 gap-6">
-          {controlMatrix.map((item) => (
-            <SurfaceCard key={item.title.en}>
-              <h3 className="text-base font-bold text-white">{selectLabel(languageMode, item.title.en, item.title.hi)}</h3>
-              <p className="mt-2 text-sm leading-7 text-zinc-300">{selectLabel(languageMode, item.detail.en, item.detail.hi)}</p>
-            </SurfaceCard>
-          ))}
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "Why this protects delivery workers", "यह डिलीवरी वर्कर्स की सुरक्षा कैसे करता है")} caption="Impact">
-        <div className="space-y-1">
-          {protectionBenefits.map((b, i) => (
-            <div key={i} className="flex items-center gap-4 border-b border-white/8 py-4 last:border-0">
-              <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-cyan-300" />
-              <p className="text-sm font-medium text-zinc-200">{selectLabel(languageMode, b.en, b.hi)}</p>
-              <ChevronRight className="ml-auto h-4 w-4 flex-shrink-0 text-zinc-500" />
-            </div>
-          ))}
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "Try Fraud Guard live", "Fraud Guard लाइव आज़माएं")} caption="Demo">
-        <p className="text-sm text-zinc-300 mb-6">{selectLabel(languageMode, "Use dashboard personas to test how Fraud Guard responds to safe and suspicious sessions.", "डैशबोर्ड पर्सोना का उपयोग करके देखें।")}</p>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/dashboard" className="group inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.08]">
-            {selectLabel(languageMode, "Open Dashboard", "डैशबोर्ड खोलें")}<ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link to="/dashboard?trigger=heavy-rain" className="group inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.08]">
-            {selectLabel(languageMode, "Open with Rain Trigger", "बारिश ट्रिगर के साथ खोलें")}<ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </MarketingSection>
-    </MarketingPageShell>
-  );
+/* Corner order matches the 3D sheet: back left, back right, front left, front right */
+function useChecks(t) {
+  return [
+    {
+      name: t("Odd patterns", "अजीब पैटर्न", "Ajeeb pattern"),
+      check: t(
+        "Every session gets a risk score from 0 to 100, based on how often and how fast claims come in.",
+        "हर सेशन को 0 से 100 का जोखिम स्कोर मिलता है, क्लेम कितनी बार और कितनी तेज़ी से आते हैं इसके आधार पर।",
+        "Har session ko 0 se 100 ka risk score milta hai, claims kitni baar aur kitni tezi se aate hain uske hisaab se.",
+      ),
+      leak: t(
+        "One person could fire off ten claims in an hour and drain everyone's money.",
+        "एक आदमी घंटे में दस क्लेम डालकर सबका पैसा खाली कर सकता है।",
+        "Ek aadmi ghante mein das claims daal kar sabka paisa khaali kar sakta hai.",
+      ),
+    },
+    {
+      name: t("Right place", "सही जगह", "Sahi jagah"),
+      check: t(
+        "Your phone's location is matched to the city and zone on your cover.",
+        "आपके फ़ोन की लोकेशन को कवर वाले शहर और ज़ोन से मिलाया जाता है।",
+        "Aapke phone ki location ko cover wale shehar aur zone se milaya jaata hai.",
+      ),
+      leak: t(
+        "Someone sitting in Jaipur could claim for rain in Delhi.",
+        "जयपुर में बैठा कोई दिल्ली की बारिश का क्लेम कर सकता है।",
+        "Jaipur mein baitha koi Delhi ki baarish ka claim kar sakta hai.",
+      ),
+    },
+    {
+      name: t("Really riding", "सच में राइड पर", "Sach mein ride par"),
+      check: t(
+        "Recent delivery activity is looked at before money moves.",
+        "पैसा भेजने से पहले हाल की डिलीवरी देखी जाती है।",
+        "Paisa bhejne se pehle haal ki deliveries dekhi jaati hain.",
+      ),
+      leak: t(
+        "A person who hasn't delivered in weeks could claim a lost shift.",
+        "हफ्तों से डिलीवरी न करने वाला भी शिफ्ट का पैसा मांग सकता है।",
+        "Hafton se delivery na karne wala bhi shift ka paisa maang sakta hai.",
+      ),
+    },
+    {
+      name: t("No repeats", "दोहराव नहीं", "Repeat nahin"),
+      check: t(
+        "One event pays once. Repeats of the same event within five minutes are dropped.",
+        "एक घटना का पैसा एक बार। पांच मिनट के अंदर वही घटना दोबारा आए तो हटा दी जाती है।",
+        "Ek event ka paisa ek baar. Paanch minute ke andar wahi event dobara aaye toh hata diya jaata hai.",
+      ),
+      leak: t(
+        "The same downpour could be paid two or three times.",
+        "एक ही बारिश का पैसा दो-तीन बार जा सकता है।",
+        "Ek hi baarish ka paisa do-teen baar ja sakta hai.",
+      ),
+    },
+  ];
 }
 
-export default FraudGuardPage;
+export default function FraudGuardPage() {
+  const t = useT();
+  const checks = useChecks(t);
+  const [ties, setTies] = useState([true, true, true, true]);
+  const [picked, setPicked] = useState(3);
+  const [score, setScore] = useState(24);
 
+  const toggle = (index) => {
+    setPicked(index);
+    setTies((current) => current.map((held, i) => (i === index ? !held : held)));
+  };
+  const loose = ties.filter((held) => !held).length;
+
+  const level = getRiskLevelFromScore(score);
+  const outcome = {
+    Low: {
+      tone: "go",
+      name: t("Low risk", "कम जोखिम", "Kam risk"),
+      text: t("Paid straight away. Most riders sit here and never notice the checks.", "तुरंत भुगतान। ज़्यादातर राइडर यहीं होते हैं और जांच का पता भी नहीं चलता।", "Turant payout. Zyadatar riders yahin hote hain aur checks ka pata bhi nahin chalta."),
+    },
+    Medium: {
+      tone: "watch",
+      name: t("Medium risk", "मध्यम जोखिम", "Medium risk"),
+      text: t("Paid, and the next few claims are watched a little closer.", "भुगतान होता है, और अगले कुछ क्लेम थोड़ा ध्यान से देखे जाते हैं।", "Payout hota hai, aur agle kuch claims thoda dhyaan se dekhe jaate hain."),
+    },
+    High: {
+      tone: "stop",
+      name: t("High risk", "ज़्यादा जोखिम", "Zyada risk"),
+      text: t("On hold until you pass a quick selfie check. Then it's paid.", "एक छोटी सेल्फी जांच तक रुका रहता है। फिर भुगतान होता है।", "Ek chhoti selfie check tak ruka rehta hai. Phir payout hota hai."),
+    },
+  }[level];
+
+  const fair = [
+    t("Honest riders are paid faster, because the checks run by themselves.", "ईमानदार राइडर को जल्दी पैसा मिलता है, क्योंकि जांच अपने आप होती है।", "Imaandaar riders ko jaldi paisa milta hai, kyunki checks apne aap hote hain."),
+    t("Nobody loses cover for one odd day. They're asked for a selfie.", "एक अजीब दिन से किसी का कवर नहीं जाता। बस सेल्फी मांगी जाती है।", "Ek ajeeb din se kisi ka cover nahin jaata. Bas selfie maangi jaati hai."),
+    t("When a payout is stopped, the dashboard says why in plain words.", "भुगतान रुके तो डैशबोर्ड सीधी भाषा में वजह बताता है।", "Payout ruke toh dashboard seedhi bhasha mein wajah batata hai."),
+  ];
+
+  return (
+    <main>
+      <PageCover>
+        <h1 className="t-1">{t("Four ropes keep it fair", "चार रस्सियां इसे सही रखती हैं", "Chaar rassiyan ise sahi rakhti hain")}</h1>
+        <p className="lede">
+          {t(
+            "Each corner is one check. Untie a corner and see what gets in.",
+            "हर कोना एक जांच है। एक कोना खोलें और देखें क्या घुस आता है।",
+            "Har kona ek check hai. Ek kona kholo aur dekho kya ghus aata hai.",
+          )}
+        </p>
+      </PageCover>
+
+      <section className="ropes">
+        <TarpStage className="ropes-stage" ties={ties} rain={0.95} zoom={1.18}>
+          <div className="ropes-sky sky" aria-hidden="true">
+            <span className="rainfall" />
+          </div>
+          {checks.map((check, index) => (
+            <button
+              key={check.name}
+              type="button"
+              className="ropes-tag"
+              data-corner={index}
+              aria-pressed={ties[index]}
+              onClick={() => toggle(index)}
+            >
+              <span className="knot" data-on={ties[index]} aria-hidden="true" />
+              <span>
+                {check.name}
+                <small>{ties[index] ? t("Tap to untie", "खोलने के लिए टैप करें", "Kholne ke liye tap karo") : t("Tap to tie", "बांधने के लिए टैप करें", "Baandhne ke liye tap karo")}</small>
+              </span>
+            </button>
+          ))}
+        </TarpStage>
+
+        <div className="wrap ropes-text" aria-live="polite">
+          <div>
+            <h2 className="t-2">{checks[picked].name}</h2>
+            <p className="lede soft">{checks[picked].check}</p>
+          </div>
+          <div className="note" data-level={ties[picked] ? "go" : "stop"}>
+            <div>
+              <strong>{ties[picked] ? t("Without it", "इसके बिना", "Iske bina") : t("Now it's loose", "अब यह खुला है", "Ab yeh khula hai")}</strong>
+              <p>{checks[picked].leak}</p>
+            </div>
+          </div>
+          {loose > 0 ? (
+            <button type="button" className="btn btn-tarp" onClick={() => setTies([true, true, true, true])}>
+              {t("Tie them all back", "सब वापस बांधें", "Sab wapas baandho")}
+            </button>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="score wrap">
+        <div>
+          <h2 className="t-1">{t("What your risk score does", "आपका जोखिम स्कोर क्या करता है", "Aapka risk score kya karta hai")}</h2>
+          <p className="lede soft">
+            {t("Slide it and see how a payout changes.", "इसे खिसकाएं और देखें भुगतान कैसे बदलता है।", "Ise khiskao aur dekho payout kaise badalta hai.")}
+          </p>
+        </div>
+        <div className="score-try">
+          <p className="score-num display" aria-hidden="true">
+            {score}
+          </p>
+          <div className="score-read" data-level={outcome.tone}>
+            <p className="level">{outcome.name}</p>
+            <p>{outcome.text}</p>
+          </div>
+          <div className="score-slide">
+            <label htmlFor="risk-score" className="sr-only">
+              {t("Risk score", "जोखिम स्कोर", "Risk score")}
+            </label>
+            <input
+              id="risk-score"
+              type="range"
+              className="slider"
+              min="0"
+              max="100"
+              value={score}
+              aria-valuetext={`${score}, ${outcome.name}`}
+              style={{ "--p": `${score}%` }}
+              onChange={(event) => setScore(Number(event.target.value))}
+            />
+            <div className="score-bands" aria-hidden="true">
+              <span data-level="go">0–39</span>
+              <span data-level="watch">40–69</span>
+              <span data-level="stop">70–100</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="fair wrap">
+        <h2 className="t-1">{t("Built for the honest rider", "ईमानदार राइडर के लिए बना", "Imaandaar rider ke liye bana")}</h2>
+        <ul className="rows">
+          {fair.map((line) => (
+            <li key={line}>
+              <span className="knot" data-on="true" aria-hidden="true" />
+              <p className="lede">{line}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <TarpClose
+        title={t("See the checks run live.", "जांच को चलते हुए देखें।", "Checks ko live chalte dekho.")}
+        to="/dashboard?trigger=heavy-rain"
+        label={t("Open the rain demo", "बारिश का डेमो खोलें", "Baarish ka demo kholo")}
+      >
+        <Link to="/trust-center" className="link">
+          {t("Read the rules in the Trust centre", "भरोसा केंद्र में नियम पढ़ें", "Trust centre mein rules padho")}
+        </Link>
+      </TarpClose>
+    </main>
+  );
+}

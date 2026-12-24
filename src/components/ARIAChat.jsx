@@ -58,6 +58,7 @@ export default function ARIAChat({ session, riskLevel }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [unread, setUnread] = useState(0);
+  const [aside, setAside] = useState(false);
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const endRef = useRef(null);
@@ -72,6 +73,19 @@ export default function ARIAChat({ session, riskLevel }) {
   }, []);
 
   useEffect(() => onOpenChat(open), [open]);
+
+  // Step aside while the page is being read; come back on the way up
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      if (Math.abs(now - last) < 12) return;
+      setAside(now > last && now > 240);
+      last = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
@@ -121,7 +135,7 @@ export default function ARIAChat({ session, riskLevel }) {
 
   return (
     <>
-      <button type="button" className="chat-fab no-print" onClick={open} aria-haspopup="dialog" aria-label={t("Ask CookieByte", "CookieByte से पूछें", "CookieByte se pucho")}>
+      <button type="button" className="chat-fab no-print" data-aside={(aside && unread === 0) || undefined} onClick={open} aria-haspopup="dialog" aria-label={t("Ask CookieByte", "CookieByte से पूछें", "CookieByte se pucho")}>
         <CookieByte size={44} />
         <span className="label">{t("Ask CookieByte", "CookieByte से पूछें", "CookieByte se pucho")}</span>
         {unread > 0 ? <span className="count num">{unread}</span> : null}

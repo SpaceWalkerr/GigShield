@@ -23,6 +23,8 @@ in vec3 vP; in vec3 vN; in vec2 vUv; in float vW; out vec4 o;
 uniform vec3 uEye; uniform float uT,uRain,uRoof,uLit,uE; uniform vec2 uSize; uniform sampler2D uPrint; uniform vec4 uPins[24];
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+vec2 drum(vec2 m){ vec2 r=vec2(0.); for(int k=0;k<2;k++){ vec2 g=m*(k==0?11.:17.), id=floor(g), q=fract(g)-.5; float s=h1(id+float(k)*31.), ph=uT*(.9+s*1.1)+s*17., t=fract(ph);
+  float d=length(q-(vec2(h1(id+3.1),h1(id+7.7))-.5)*.5), on=step(1.-uRain*.8,h1(id+floor(ph)*.37)); r+=on*vec2(smoothstep(.07,0.,abs(d-t*.36))*(1.-t)*(1.-t),smoothstep(.12,.02,d)*smoothstep(.20,0.,t)); } return r; }
 float ridge(float x,float w){ float d=abs(fract(x-.5)-.5); return exp(-d*d/(w*w)); }
 void main(){
   vec3 N=normalize(vN), V=normalize(uEye-vP); bool under=!gl_FrontFacing;
@@ -51,13 +53,13 @@ void main(){
     col*=.93+weave*.24; col+=vec3(.16,.30,.36)*white*through*.62;
     col+=vec3(.10,.24,.30)*smoothstep(.12,.34,vW)*smoothstep(.75,.38,vW)*.55;
     // rain drumming on the other side
-    for(int k=0;k<2;k++){ vec2 g=m*(k==0?11.:17.), id=floor(g), q=fract(g)-.5; float s=h1(id+float(k)*31.), ph=uT*(.9+s*1.1)+s*17., t=fract(ph);
-      float r=length(q-(vec2(h1(id+3.1),h1(id+7.7))-.5)*.5), ring=smoothstep(.07,0.,abs(r-t*.36))*(1.-t)*(1.-t), spot=smoothstep(.12,.02,r)*smoothstep(.20,0.,t);
-      col+=step(1.-uRain*.8,h1(id+floor(ph)*.37))*(ring*vec3(.06,.13,.16)-spot*vec3(.02,.15,.37)); }
+    vec2 hit=drum(m); col+=hit.x*vec3(.06,.13,.16)-hit.y*vec3(.02,.15,.37);
   } else {
     float dif=max(dot(n,L),0.); col=vec3(.022,.225,.760)*(.34+.86*dif)+vec3(.02,.05,.09)*(n.y*.5+.5); col*=.96+weave*.2;
     col=mix(col,vec3(.36,.60,.95),white*.42);
     float nh=max(dot(n,normalize(L+V)),0.); col+=vec3(.85,.93,1.)*(pow(nh,38.)*.55+pow(nh,7.)*.12);
+    if(uRoof>.999){ float pool=smoothstep(.10,.55,vW); vec2 hit=drum(m*.8); col=mix(col,col*.62+vec3(.10,.17,.23)*(.6+.4*max(N.y,0.)),pool*.85);
+      col+=hit.x*vec3(.30,.36,.40)*(.35+pool)-hit.y*vec3(.05,.08,.14); float a=texture(uPrint,vUv).a; a*=.93-.3*vn(m*60.)*wa; col=mix(col,vec3(.90,.95,.98)*(.55+.5*max(dot(n,L),0.)),a*(1.-pool*.35)); }
   }
   // welded hem
   vec2 ed=min(vUv,1.-vUv)*uSize; float hd=min(ed.x,ed.y);
@@ -132,9 +134,9 @@ export const presets = {
     cameraEnd: { fov: 52, eye: [0, -1.25, 1.7], at: [0, 0.35, -0.8] },
   },
   sheet: {
-    width: 3.1, depth: 2.1, front: 0.05, back: 0.18, valance: 0, slack: 1.012, edge: 1.008, eyelets: 2,
-    nx: 38, nz: 26, nv: 0, rain: 0.75, wind: 0.05, drops: 900, rope: 0.018, load: 5, sag: 0.1,
-    cameraStart: { fov: 34, eye: [0, -1.55, 6.2], at: [0, 0.05, 0] },
+    width: 3.1, depth: 2.2, front: 0, back: 0.06, valance: 0, slack: 0.992, edge: 0.992, eyelets: 2,
+    nx: 34, nz: 24, nv: 0, rain: 0.75, wind: 0.05, drops: 900, rope: 0.042, load: 1.6, sag: 0.1, rounds: 16, rainOver: true,
+    cameraStart: { fov: 32, eye: [0, 3.1, 5.6], at: [0, -0.12, 0] },
   },
 };
 
@@ -261,7 +263,7 @@ export function createTarpScene(canvas, options = {}) {
         const sign = e === 0 ? -1 : 1;
         pins.push({
           k: id(i, j), e, front: Boolean(s), target, held: true, t: 1, from: target,
-          anchor: sheetMode ? [target[0] + sign * 1.7, target[1] + (s ? 0.95 : 0.7), target[2] + (s ? 0.5 : -0.5)] : null,
+          anchor: sheetMode ? [target[0] + sign * 7, target[1] + (s ? 2.3 : 2.9), target[2] + (s ? 0.9 : -0.9)] : null,
         });
         const end = e === 0 || e === E - 1;
         pinData.set([(i / (NX - 1)) * sheetSize[0], (s ? roof : 0) * sheetSize[1], sheetMode ? 1.5 : s ? (end ? 2.1 : 3.4) : 3.2, s ? 1 : 0.7], (s * E + e) * 4);
@@ -448,7 +450,8 @@ export function createTarpScene(canvas, options = {}) {
     const n = S.rain * raise * 26 * dt;
     for (let q = 0; q < n; q += 1) {
       if (rnd() > 0.55) continue;
-      const k3 = ((NZ - 1 - ((rnd() * 5) | 0)) * NX + ((rnd() * (NX - 1)) | 0)) * 3;
+      const row = sheetMode ? (rnd() * (NZ - 1)) | 0 : NZ - 1 - ((rnd() * 5) | 0);
+      const k3 = (row * NX + ((rnd() * (NX - 1)) | 0)) * 3;
       addDrop(P[k3] + (rnd() - 0.5) * 0.08, P[k3 + 1] + 0.015, P[k3 + 2], (rnd() - 0.5) * 0.7, 0.5 + rnd() * 1.15, 0.1 + rnd() * 0.3, 0.16 + rnd() * 0.2, 0.006 + rnd() * 0.007);
     }
   }
@@ -492,11 +495,13 @@ export function createTarpScene(canvas, options = {}) {
         const c = point(p.k);
         if (p.held) {
           const reach = outQuart(p.t);
-          ribbon(line(c, p.anchor, 0.05 + (1 - reach) * 0.5), out);
+          ribbon(line(c, p.anchor, 0.16 + (1 - reach) * 0.6, 26), out);
         } else {
-          const sway = Math.sin(time * 1.7 + p.e) * 0.05;
-          ribbon(line(p.anchor, [p.anchor[0] * 0.82 + sway, p.anchor[1] - 0.95, p.anchor[2]], 0, 8), out);
-          ribbon(line(c, [c[0] + sway, c[1] - 0.22, c[2]], 0, 5), out);
+          // the rope swings loose where the corner used to be
+          const sway = Math.sin(time * 1.7 + p.e) * 0.06;
+          const end = mix3(p.target, p.anchor, 0.1);
+          ribbon([...line(p.anchor, end, 0.16, 22), ...line(end, [end[0] + sway, end[1] - 0.8, end[2]], 0, 8).slice(1)], out);
+          ribbon(line(c, [c[0] + sway, c[1] - 0.2, c[2]], 0, 5), out);
         }
       });
       return out;
@@ -582,17 +587,7 @@ export function createTarpScene(canvas, options = {}) {
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
   };
 
-  function draw() {
-    camera();
-    computeNormals();
-    const w = canvas.width, h = canvas.height;
-    gl.viewport(0, 0, w, h);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-    gl.disable(gl.DEPTH_TEST);
+  function drawRain(w, h) {
     gl.useProgram(rain.p);
     gl.uniformMatrix4fv(rain.u.uVP, false, VP);
     gl.uniform1f(rain.u.uT, time);
@@ -608,6 +603,22 @@ export function createTarpScene(canvas, options = {}) {
     attribute(rain.a("aR"), buffers.seed, 4, 0, 0, 1);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rainCount);
     gl.vertexAttribDivisor(rain.a("aR"), 0);
+  }
+
+  function draw() {
+    camera();
+    computeNormals();
+    const w = canvas.width, h = canvas.height;
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    if (!S.rainOver) {
+      gl.disable(gl.DEPTH_TEST);
+      drawRain(w, h);
+    }
 
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
@@ -671,6 +682,12 @@ export function createTarpScene(canvas, options = {}) {
       gl.drawArrays(gl.POINTS, 0, drops.length);
       gl.depthMask(true);
     }
+
+    if (S.rainOver) {
+      gl.depthMask(false);
+      drawRain(w, h);
+      gl.depthMask(true);
+    }
   }
 
   // The particle nearest to a point on the canvas, given in 0..1 coordinates.
@@ -719,6 +736,10 @@ export function createTarpScene(canvas, options = {}) {
       if (canvas.width === width && canvas.height === height) return;
       canvas.width = width;
       canvas.height = height;
+    },
+    /** Screen positions of every eyelet, 0..1 from the top left. */
+    corners() {
+      return pins.map((p) => project(point(p.k)));
     },
     /** Push the sheet up from below, the way you empty a sagging tarp with a stick. */
     poke(u, v, force = 0.17) {

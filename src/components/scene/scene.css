@@ -1,0 +1,139 @@
+.ride {
+  --road: 24%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #cfd9da;
+}
+.ride > * {
+  position: absolute;
+}
+.ride-sky {
+  inset: 0;
+  background: linear-gradient(rgb(214 224 226 / 0.5), rgb(232 214 184 / 0.55)), url("/cover/sky.webp") 40% 55% / cover;
+}
+.ride-street {
+  left: 0;
+  bottom: var(--road);
+  height: 62%;
+  display: flex;
+  animation: ride-by 46s linear infinite;
+}
+.ride-street > svg {
+  height: 100%;
+  width: auto;
+  flex: none;
+}
+@keyframes ride-by {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ride[data-parked] :is(.ride-street, .ride-road > i, .wheel) {
+  animation-play-state: paused;
+}
+.ride-dark {
+  inset: 0;
+  background: linear-gradient(#0d1b2b, #1b2b3a);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--dusk) * 0.78);
+  transition: opacity 900ms ease;
+}
+.ride-road {
+  inset: auto 0 0;
+  height: var(--road);
+  background: linear-gradient(#5b6a6f, #2f3d42 22%, #26333a);
+}
+.ride-road::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #e9c42f 0 46px, #1b2629 46px 92px);
+  opacity: 0.85;
+}
+.ride-road > i {
+  position: absolute;
+  inset: 62% -200px auto;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #dfe6e6 0 70px, transparent 70px 200px);
+  opacity: 0.7;
+  animation: lane 1.05s linear infinite;
+}
+@keyframes lane {
+  to {
+    transform: translateX(-200px);
+  }
+}
+.ride-wet {
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.ride[data-rain] .ride-wet {
+  opacity: 0.85;
+}
+.ride-rider {
+  left: 50%;
+  bottom: calc(var(--road) * 0.2);
+  width: min(56%, 23rem);
+  transform: translateX(-50%);
+}
+.ride-rider > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: bob 0.5s ease-in-out infinite alternate;
+}
+.ride[data-parked] .ride-rider > svg {
+  animation: none;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1.5%);
+  }
+}
+.wheel {
+  animation: spin 0.55s linear infinite;
+}
+.ride-tarp {
+  inset: 0 0 auto;
+  height: 40%;
+}
+.ride-tarp > .rope {
+  position: absolute;
+  inset: 13% -10px auto;
+}
+.ride-tarp > b {
+  position: absolute;
+  inset: calc(13% - 4px) -2% 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 4.5px, #f3f7f7 5px 6px, #8e9ca0 7px 9px, #e4ebeb 10px, transparent 10.5px) 0 -5px / 112px 26px round no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.12), transparent 40%, rgb(4 26 66 / 0.3)),
+    url("/cover/tarp.webp") 0 0 / 40rem auto,
+    var(--tarp);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat,
+    radial-gradient(57px 14px at 50% 0, #000 98%, transparent) bottom / 112px 14px round no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat,
+    radial-gradient(57px 14px at 50% 0, #000 98%, transparent) bottom / 112px 14px round no-repeat;
+  transform: translateX(-104%);
+  transition: transform 1000ms var(--ease-pull);
+}
+.ride[data-covered] .ride-tarp > b {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ride-street,
+  .ride-road > i,
+  .wheel,
+  .ride-rider > svg {
+    animation: none;
+  }
+  .ride-tarp > b,
+  .ride-dark,
+  .ride-wet {
+    transition: none;
+  }
+}

@@ -1,170 +1,183 @@
-import { Zap, ShieldCheck, Eye, ScanFace, LayoutDashboard, ArrowRight, CloudRain, Thermometer, Wind, WifiOff, Radar, Compass } from "lucide-react";
-import { selectLabel } from "../utils/i18n";
-import { useSiteLanguage } from "../utils/siteLanguage.jsx";
-import {
-  MarketingPageShell,
-  MarketingSection,
-  SurfaceCard,
-} from "@/components/ui/marketing-page-shell";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
+import RideScene from "../components/scene/RideScene";
+import PageCover from "../components/shell/PageCover";
+import TarpClose from "../components/ui/TarpClose";
+import triggerEvents from "../data/triggerEvents.json";
+import planDetails from "../data/planDetails.json";
+import { useT } from "../hooks/useT";
+import { formatCurrency } from "../utils/format";
+import { getDailyPayoutCap } from "../utils/payout";
+import "./product/product.css";
 
-const situations = [
-  { icon: <CloudRain className="w-6 h-6" />, trigger: { en: "Heavy Rain", hi: "तेज़ बारिश" }, issue: { en: "Orders drop and riders lose active earning hours", hi: "ऑर्डर कम हो जाते हैं और राइडर्स काम के घंटे खो देते हैं" }, response: { en: "GigShield detects the rain trigger and releases payout automatically.", hi: "GigShield बारिश को डिटेक्ट करता है और अपने आप भुगतान कर देता है।" } },
-  { icon: <Thermometer className="w-6 h-6" />, trigger: { en: "Heatwave", hi: "लू / तेज़ गर्मी" }, issue: { en: "Unsafe working conditions reduce delivery efficiency", hi: "असुरक्षित काम करने की स्थिति डिलीवरी की क्षमता कम करती है" }, response: { en: "Riders receive support payout so income loss is reduced.", hi: "राइडर्स को सहायता भुगतान मिलता है जिससे आय का नुकसान कम होता है।" } },
-  { icon: <Wind className="w-6 h-6" />, trigger: { en: "AQI Spike", hi: "खतरनाक AQI" }, issue: { en: "Pollution risk forces shorter shifts or slow movement", hi: "प्रदूषण का जोखिम कम शिफ्ट या धीमी गति को मजबूर करता है" }, response: { en: "Trigger payout protects daily earning consistency.", hi: "ट्रिगर भुगतान दैनिक कमाई की स्थिरता को बचाता है।" } },
-  { icon: <WifiOff className="w-6 h-6" />, trigger: { en: "Platform Outage", hi: "प्लेटफ़ॉर्म डाउन" }, issue: { en: "Order flow stops even when riders are ready to work", hi: "राइडर्स तैयार होने पर भी ऑर्डर आना बंद हो जाता है" }, response: { en: "Outage trigger starts payout without claim paperwork.", hi: "आउटेज होने पर बिना कागजी कार्रवाई के भुगतान शुरू हो जाता है।" } },
+const plan = planDetails.find((entry) => entry.id === "standard");
+const rainPays = formatCurrency(triggerEvents.find((event) => event.id === "heavy-rain").payoutByPlan.standard);
+const planPrice = formatCurrency(plan.weeklyPremium);
+const dayCap = formatCurrency(getDailyPayoutCap("standard"));
+
+/* What the street looks like at each moment of the story */
+const scenes = [
+  { dusk: 0 },
+  { dusk: 0.3 },
+  { dusk: 0.82, rain: true },
+  { dusk: 0.82, rain: true, parked: true },
+  { dusk: 0.55, rain: true, parked: true, covered: true },
 ];
 
-const features = [
-  { icon: <Zap className="w-5 h-5" />, title: { en: "Automatic Trigger Payouts", hi: "स्वचालित ट्रिगर भुगतान" }, detail: { en: "No manual claim process. If trigger conditions match, payout is calculated instantly.", hi: "कोई मैन्युअल क्लेम प्रक्रिया नहीं।" } },
-  { icon: <ShieldCheck className="w-5 h-5" />, title: { en: "Weekly Protection Plans", hi: "साप्ताहिक सुरक्षा योजनाएं" }, detail: { en: "Basic, Standard, and Pro plans define weekly price, payout amount, coverage window, and daily cap.", hi: "बेसिक, स्टैंडर्ड, और प्रो योजनाएं साप्ताहिक कीमत, भुगतान और कवरेज तय करती हैं।" } },
-  { icon: <Eye className="w-5 h-5" />, title: { en: "Fraud Guard Layer", hi: "धोखाधड़ी सुरक्षा परत" }, detail: { en: "Risk scoring detects suspicious behavior and can require verification before payout.", hi: "जोखिम स्कोरिंग संदिग्ध व्यवहार का पता लगाता है।" } },
-  { icon: <ScanFace className="w-5 h-5" />, title: { en: "Selfie Verification Gate", hi: "सेल्फी सत्यापन द्वार" }, detail: { en: "High-risk sessions are verified through a random selfie gesture challenge.", hi: "उच्च-जोखिम सत्रों के लिए सेल्फी सत्यापन।" } },
-  { icon: <LayoutDashboard className="w-5 h-5" />, title: { en: "Transparent Dashboard", hi: "पारदर्शी डैशबोर्ड" }, detail: { en: "Workers can see payouts, active plan, risk state, and premium history in one place.", hi: "सभी जानकारी एक ही जगह।" } },
-  { icon: <Radar className="w-5 h-5" />, title: { en: "Income Radar + Shift Advisor", hi: "इनकम रडार + शिफ्ट एडवाइजर" }, detail: { en: "A hyperlocal AI layer predicts safer earning windows, dangerous zones, and when payout-ready protection matters most.", hi: "हाइपरलोकल AI सुरक्षित कमाई समय, जोखिम वाले ज़ोन और सही सुरक्षा समय बताता है।" } },
-  { icon: <ArrowRight className="w-5 h-5" />, title: { en: "Income-Only Scope", hi: "केवल आय सुरक्षा" }, detail: { en: "Coverage is limited to loss of gig income from disruptions, not health, life, accidents, or vehicle repairs.", hi: "कवरेज केवल आय हानि के लिए है, स्वास्थ्य, जीवन, दुर्घटना या वाहन मरम्मत के लिए नहीं।" } },
-];
-
-const steps = [
-  { en: "Choose your weekly plan", hi: "अपनी साप्ताहिक योजना चुनें", desc: { en: "Select Basic, Standard, or Pro based on your work hours and disruption risk.", hi: "काम के घंटों और व्यवधान जोखिम के आधार पर चुनें।" } },
-  { en: "Keep weekly coverage active", hi: "साप्ताहिक कवरेज सक्रिय रखें", desc: { en: "When your weekly cover is active, trigger events are evaluated for payout eligibility.", hi: "साप्ताहिक कवरेज सक्रिय रहने पर ट्रिगर इवेंट मूल्यांकित होते हैं।" } },
-  { en: "Trigger event occurs", hi: "ट्रिगर इवेंट होता है", desc: { en: "Rain, heat, AQI, or outage triggers are checked against your plan and daily cap.", hi: "बारिश, गर्मी, AQI या आउटेज की जाँच की जाती है।" } },
-  { en: "Receive payout", hi: "भुगतान प्राप्त करें", desc: { en: "If rules match, payout is applied instantly. High-risk sessions may need selfie check.", hi: "नियम मिलते ही भुगतान तुरंत होता है।" } },
-];
-
-const solutionChecklist = [
-  { title: "Optimized onboarding", detail: "Persona-based rider onboarding with city, work pattern, platform, rider proof, selected triggers, and weekly plan setup." },
-  { title: "AI risk profiling", detail: "Dynamic disruption risk score based on rider persona, city conditions, trigger mix, and platform dependency." },
-  { title: "Weekly policy creation", detail: "Basic, Standard, and Pro protection plans are priced weekly to match gig worker earning cycles." },
-  { title: "Parametric claim automation", detail: "Weather, AQI, social disruption, and platform-outage signals trigger automatic loss-of-income payouts." },
-  { title: "Fraud detection", detail: "Anomaly checks, activity validation, location checks, selfie verification, and duplicate-claim prevention guard payouts." },
-  { title: "Analytics dashboard", detail: "Weekly support left, trigger confidence, payout history, predictive alerts, and trust metrics are shown in one workspace." },
-];
-
-function ProductPage() {
-  const { languageMode } = useSiteLanguage();
-
-  return (
-    <MarketingPageShell
-      eyebrow={selectLabel(languageMode, "Product Overview", "उत्पाद अवलोकन")}
-      title={selectLabel(languageMode, "How GigShield works", "GigShield कैसे काम करता है")}
-      highlight={selectLabel(languageMode, "for delivery workers.", "डिलीवरी वर्कर्स के लिए।")}
-      description={selectLabel(languageMode, "GigShield protects gig worker earnings when real-world events interrupt delivery flow. It watches verified triggers, scores risk, and releases weekly-priced support payouts fast.", "GigShield गिग वर्कर्स की कमाई की सुरक्षा करता है, जोखिम स्कोर करता है और साप्ताहिक सुरक्षा भुगतान जारी करता है।")}
-      primaryAction={{ to: "/get-protected", label: selectLabel(languageMode, "Get Protected", "सुरक्षा शुरू करें") }}
-      secondaryAction={{ to: "/pricing", label: selectLabel(languageMode, "View Pricing", "कीमत देखें") }}
-      stats={[
-        { label: "Scope", value: "Income Loss", detail: "Only external-disruption income loss is covered." },
-        { label: "Pricing", value: "Weekly", detail: "Designed for gig workers' earning and withdrawal rhythm." },
-        { label: "Claims", value: "Zero-touch", detail: "Parametric triggers replace manual claim paperwork." },
-        { label: "Trust", value: "AI + fraud guard", detail: "Risk scoring and verification keep payouts clean." },
-      ]}
-    >
-      <MarketingSection title={selectLabel(languageMode, "Coverage boundary and deliverables", "कवरेज सीमा और डिलिवरेबल्स")} caption="Product clarity">
-        <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-          <SurfaceCard className="border-amber-300/20 bg-amber-300/10">
-            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-200">Income-only scope</p>
-            <p className="mt-4 text-base leading-7 text-amber-50/90">
-              {selectLabel(languageMode, "GigShield only covers loss of delivery income from verified external disruptions. It does not cover health, life, accidents, or vehicle repair costs.", "GigShield केवल बाहरी व्यवधानों से हुई डिलीवरी आय हानि को कवर करता है। यह स्वास्थ्य, जीवन, दुर्घटना या वाहन मरम्मत लागत को कवर नहीं करता।")}
-            </p>
-          </SurfaceCard>
-          <div className="grid gap-4 md:grid-cols-2">
-            {solutionChecklist.map((item) => (
-              <SurfaceCard key={item.title}>
-                <h3 className="text-base font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-zinc-300">{item.detail}</p>
-              </SurfaceCard>
-            ))}
-          </div>
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "The standout intelligence layer", "सबसे अलग इंटेलिजेंस लेयर")} caption="Income Radar">
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <SurfaceCard className="border-cyan-300/20 bg-cyan-300/10">
-            <div className="flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-2xl bg-white/10 text-cyan-200">
-                <Radar className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-cyan-200">Income Radar</p>
-                <h3 className="mt-2 text-2xl font-bold text-white">
-                  {selectLabel(languageMode, "GigShield predicts where the rider should work next.", "GigShield बताता है कि राइडर को अगली शिफ्ट कहां काम करना चाहिए।")}
-                </h3>
-              </div>
-            </div>
-            <p className="mt-5 text-sm leading-7 text-cyan-50/90">
-              {selectLabel(languageMode, "Instead of acting like a normal insurance app, GigShield analyzes city micro-zones, predicted disruptions, and likely earning windows. It tells workers where to shift, when to leave risky pockets, and where payout-ready protection is most likely to matter.", "सिर्फ सामान्य इंश्योरेंस ऐप की तरह काम करने के बजाय, GigShield शहर के माइक्रो-ज़ोन, संभावित व्यवधान और कमाई के विंडो का विश्लेषण करता है। यह वर्कर को बताता है कि कहां शिफ्ट करनी है, कब जोखिम वाले क्षेत्र से निकलना है और कहां सुरक्षा सबसे उपयोगी होगी।")}
-            </p>
-          </SurfaceCard>
-
-          <div className="grid gap-4">
-            {[
-              {
-                icon: <Compass className="h-5 w-5" />,
-                title: "Zone switching",
-                detail: "Suggests safer micro-zones with stronger earning continuity.",
-              },
-              {
-                icon: <CloudRain className="h-5 w-5" />,
-                title: "Risk windows",
-                detail: "Shows when rain, AQI, or outage risk is likely to drag income down.",
-              },
-              {
-                icon: <ShieldCheck className="h-5 w-5" />,
-                title: "Protection timing",
-                detail: "Recommends when payout-ready coverage matters most for the next shift.",
-              },
-            ].map((item) => (
-              <SurfaceCard key={item.title}>
-                <div className="flex size-10 items-center justify-center rounded-xl bg-white/8 text-cyan-300">{item.icon}</div>
-                <h3 className="mt-4 text-lg font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-zinc-300">{item.detail}</p>
-              </SurfaceCard>
-            ))}
-          </div>
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "How the worker journey flows", "वर्कर जर्नी कैसे चलती है")} caption="Flow">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {steps.map((s, i) => (
-            <SurfaceCard key={i}>
-              <div className="flex size-10 items-center justify-center rounded-xl bg-cyan-300 text-sm font-bold text-zinc-950">{i + 1}</div>
-              <h3 className="mt-4 text-lg font-bold text-white">{selectLabel(languageMode, s.en, s.hi)}</h3>
-              <p className="mt-2 text-sm leading-7 text-zinc-300">{selectLabel(languageMode, s.desc.en, s.desc.hi)}</p>
-            </SurfaceCard>
-          ))}
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "Protection in real situations", "वास्तविक स्थितियों में सुरक्षा")} caption="Trigger examples">
-        <div className="grid gap-4 md:grid-cols-2">
-          {situations.map((s, i) => (
-            <SurfaceCard key={i}>
-              <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-2xl bg-white/8 text-cyan-300">{s.icon}</div>
-                <h3 className="text-lg font-bold text-white">{selectLabel(languageMode, s.trigger.en, s.trigger.hi)}</h3>
-              </div>
-              <p className="mt-4 text-sm leading-7 text-zinc-400">{selectLabel(languageMode, s.issue.en, s.issue.hi)}</p>
-              <p className="mt-3 text-sm leading-7 text-zinc-200">{selectLabel(languageMode, s.response.en, s.response.hi)}</p>
-            </SurfaceCard>
-          ))}
-        </div>
-      </MarketingSection>
-
-      <MarketingSection title={selectLabel(languageMode, "Key platform capabilities", "मुख्य क्षमताएं")} caption="Features">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {features.map((f, i) => (
-            <SurfaceCard key={i}>
-              <div className="flex size-10 items-center justify-center rounded-xl bg-white/8 text-cyan-300">{f.icon}</div>
-              <h3 className="mt-4 text-lg font-bold text-white">{selectLabel(languageMode, f.title.en, f.title.hi)}</h3>
-              <p className="mt-2 text-sm leading-7 text-zinc-300">{selectLabel(languageMode, f.detail.en, f.detail.hi)}</p>
-            </SurfaceCard>
-          ))}
-        </div>
-      </MarketingSection>
-    </MarketingPageShell>
-  );
+function useStory(t) {
+  return [
+    {
+      time: t("Monday, 9:00 am", "सोमवार, सुबह 9:00", "Monday, subah 9:00"),
+      title: t("He ties it on", "कवर बांध लिया", "Cover baandh liya"),
+      text: t(
+        `Ramesh rides for one delivery app in Delhi. He picks Standard: ${planPrice} for the week, covered from 6 am to 11 pm every day.`,
+        `रमेश दिल्ली में एक डिलीवरी ऐप के लिए राइड करते हैं। उन्होंने Standard चुना: हफ्ते के ${planPrice}, रोज़ सुबह 6 से रात 11 बजे तक कवर।`,
+        `Ramesh Delhi mein ek delivery app ke liye ride karte hain. Unhone Standard chuna: hafte ke ${planPrice}, roz subah 6 se raat 11 baje tak cover.`,
+      ),
+    },
+    {
+      time: t("Tuesday, 5:30 pm", "मंगलवार, शाम 5:30", "Tuesday, shaam 5:30"),
+      title: t("Orders are good", "ऑर्डर अच्छे चल रहे हैं", "Orders achhe chal rahe hain"),
+      text: t(
+        "While he rides, GigShield reads the weather, the air and the app's status for his area. He does nothing.",
+        "वे राइड करते रहते हैं। GigShield उनके इलाके का मौसम, हवा और ऐप की हालत देखता रहता है। उन्हें कुछ नहीं करना।",
+        "Woh ride karte rehte hain. GigShield unke ilaake ka mausam, hawa aur app ki haalat dekhta rehta hai. Unhe kuch nahin karna.",
+      ),
+    },
+    {
+      time: t("6:05 pm", "शाम 6:05", "Shaam 6:05"),
+      title: t("The rain comes down", "बारिश शुरू", "Baarish shuru"),
+      text: t(
+        "Orders dry up and the road fills with water. The weather feed reports rain. That's on the rate list, so a claim opens by itself.",
+        "ऑर्डर रुक जाते हैं और सड़क पर पानी भर जाता है। मौसम की जानकारी में बारिश आती है। यह रेट लिस्ट में है, इसलिए क्लेम अपने आप खुल जाता है।",
+        "Orders ruk jaate hain aur sadak par paani bhar jaata hai. Weather feed mein baarish aati hai. Yeh rate list mein hai, isliye claim apne aap khul jaata hai.",
+      ),
+      alert: t("Rain in your area. Claim opened.", "आपके इलाके में बारिश। क्लेम खुला।", "Aapke ilaake mein baarish. Claim khula."),
+    },
+    {
+      time: t("6:06 pm", "शाम 6:06", "Shaam 6:06"),
+      title: t("Five quick checks", "पांच झटपट जांच", "Paanch jhatpat checks"),
+      checks: [
+        [t("Is it on the rate list?", "क्या यह रेट लिस्ट में है?", "Kya yeh rate list mein hai?"), t("Yes, heavy rain.", "हां, तेज़ बारिश।", "Haan, tez baarish.")],
+        [t("Is it inside his cover hours?", "क्या यह कवर के घंटों में है?", "Kya yeh cover ke ghanton mein hai?"), t("Yes, before 11 pm.", "हां, रात 11 से पहले।", "Haan, raat 11 se pehle.")],
+        [t("Is there room in today's limit?", "क्या आज की सीमा बाकी है?", "Kya aaj ki limit baaki hai?"), t(`Yes, all ${dayCap}.`, `हां, पूरे ${dayCap}।`, `Haan, poore ${dayCap}.`)],
+        [t("Has this rain been paid already?", "क्या इस बारिश का पैसा मिल चुका है?", "Kya is baarish ka paisa mil chuka hai?"), t("No.", "नहीं।", "Nahin.")],
+        [t("Is it really him?", "क्या यह सच में वही हैं?", "Kya yeh sach mein wahi hain?"), t("Low risk, so no selfie needed.", "जोखिम कम है, सेल्फी नहीं चाहिए।", "Risk kam hai, selfie nahin chahiye.")],
+      ],
+      alert: t("Checking your claim", "आपके क्लेम की जांच हो रही है", "Aapke claim ki jaanch ho rahi hai"),
+    },
+    {
+      time: t("6:08 pm", "शाम 6:08", "Shaam 6:08"),
+      title: t(`${rainPays}, done`, `${rainPays}, बस`, `${rainPays}, bas`),
+      text: t(
+        "That's the fixed amount for heavy rain on Standard. Ramesh waits it out under a shop's tarp, and the evening still counts.",
+        "Standard पर तेज़ बारिश की तय रकम यही है। रमेश दुकान के तिरपाल के नीचे रुकते हैं, और शाम बेकार नहीं जाती।",
+        "Standard par tez baarish ki tay rakam yahi hai. Ramesh dukaan ke tirpal ke neeche rukte hain, aur shaam bekaar nahin jaati.",
+      ),
+      alert: t(`${rainPays} sent to your UPI`, `${rainPays} आपके UPI में भेजे`, `${rainPays} aapke UPI mein bheje`),
+      money: true,
+    },
+  ];
 }
 
-export default ProductPage;
+export default function ProductPage() {
+  const t = useT();
+  const story = useStory(t);
+  const [active, setActive] = useState(0);
+  const list = useRef(null);
 
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(Number(entry.target.dataset.index))),
+      { rootMargin: "-58% 0px -41% 0px" },
+    );
+    list.current.querySelectorAll("li[data-index]").forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
+  const parts = [
+    { to: "/triggers", name: t("What's covered", "क्या कवर है", "Kya cover hai"), text: t("Seven events, each with a fixed amount.", "सात घटनाएं, हर एक की तय रकम।", "Saat events, har ek ki tay rakam.") },
+    { to: "/pricing", name: t("Plans", "प्लान", "Plans"), text: t("Three plans, priced by the week.", "तीन प्लान, हफ्ते के हिसाब से दाम।", "Teen plans, hafte ke hisaab se price.") },
+    { to: "/income-radar", name: t("Income Radar", "इनकम रडार", "Income Radar"), text: t("Which zone to start in, and when to leave.", "किस ज़ोन से शुरू करें, कब निकलें।", "Kis zone se shuru karein, kab niklein.") },
+    { to: "/fraud-guard", name: t("Fraud checks", "धोखाधड़ी जांच", "Fraud checks"), text: t("Four checks that keep the money for real riders.", "चार जांच, ताकि पैसा असली राइडर्स को मिले।", "Chaar checks, taaki paisa asli riders ko mile.") },
+    { to: "/team-protection", name: t("Team cover", "टीम कवर", "Team cover"), text: t("Tie your cover together with friends and pay less.", "दोस्तों के साथ कवर जोड़ें और कम दें।", "Doston ke saath cover jodo aur kam do.") },
+    { to: "/community-heatmap", name: t("Community map", "राइडर मैप", "Community map"), text: t("Reports from riders on the road right now.", "सड़क पर मौजूद राइडर्स की रिपोर्ट।", "Sadak par maujood riders ki reports.") },
+  ];
+
+  return (
+    <main>
+      <PageCover>
+        <h1 className="t-1">{t("One shift, minute by minute", "एक शिफ्ट, मिनट दर मिनट", "Ek shift, minute by minute")}</h1>
+        <p className="lede">
+          {t(
+            "Follow one rider through a wet evening and see exactly when GigShield steps in.",
+            "एक भीगी शाम में एक राइडर के साथ चलें और देखें GigShield कब काम आता है।",
+            "Ek bheegi shaam mein ek rider ke saath chalo aur dekho GigShield kab kaam aata hai.",
+          )}
+        </p>
+      </PageCover>
+
+      <section className="story wrap">
+        <div className="story-scene">
+          <RideScene {...scenes[active]}>
+            <p className="story-clock display" aria-hidden="true">
+              {story[active].time}
+            </p>
+            {story[active].alert ? (
+              <p key={active} className="story-alert" data-money={story[active].money || undefined} aria-hidden="true">
+                <strong>GigShield</strong>
+                {story[active].alert}
+              </p>
+            ) : null}
+          </RideScene>
+        </div>
+
+        <ol ref={list} className="story-steps">
+          {story.map((step, index) => (
+            <li key={step.title} data-index={index} data-active={index === active || undefined}>
+              <p className="story-time">{step.time}</p>
+              <h2 className="t-2">{step.title}</h2>
+              {step.text ? <p className="lede soft">{step.text}</p> : null}
+              {step.checks ? (
+                <dl className="story-checks">
+                  {step.checks.map(([question, answer]) => (
+                    <div key={question}>
+                      <dt>{question}</dt>
+                      <dd>{answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        <p className="story-note small muted">
+          {t(
+            "Ramesh is an example. The prices, amounts and checks are the ones the app uses.",
+            "रमेश एक उदाहरण हैं। दाम, रकम और जांच वही हैं जो ऐप इस्तेमाल करता है।",
+            "Ramesh ek example hain. Price, rakam aur checks wahi hain jo app use karta hai.",
+          )}
+        </p>
+      </section>
+
+      <section className="parts wrap">
+        <h2 className="t-1">{t("Everything under the one tarp", "एक ही तिरपाल के नीचे सब कुछ", "Ek hi tirpal ke neeche sab kuch")}</h2>
+        <ul className="rows parts-rows">
+          {parts.map((part) => (
+            <li key={part.to}>
+              <Link to={part.to}>
+                <span className="display">{part.name}</span>
+                <span className="soft">{part.text}</span>
+                <ChevronRight size={24} strokeWidth={2.6} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <TarpClose title={t("Ride the next one covered.", "अगली राइड कवर के साथ।", "Agli ride cover ke saath.")} />
+    </main>
+  );
+}
