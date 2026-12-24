@@ -58,3 +58,22 @@ export const failureCopy = {
 export function failureFor(code) {
   return failureCopy[code] || failureCopy.TRIGGER_BLOCKED;
 }
+
+/** The same reasons for the operations desk, about the rider instead of to them. */
+const deskCopy = {
+  TRIGGER_BLOCKED: ["Didn't meet the rules", "नियम पूरे नहीं हुए", "Rules poore nahin hue"],
+  POLICY_EXCLUSION: ["Not one of the seven causes", "सात कारणों में से नहीं", "Saat wajahon mein se nahin"],
+  AUTH_TOKEN_REQUIRED: ["The rider's session had ended", "राइडर का सेशन खत्म था", "Rider ka session khatam tha"],
+  CAP_REACHED: ["Daily limit used up", "रोज़ की सीमा पूरी", "Roz ki limit poori"],
+  COVERAGE_INACTIVE: ["Outside covered hours", "कवर के समय से बाहर", "Cover ke time se bahar"],
+  VERIFICATION_REQUIRED: ["Selfie check not done", "सेल्फी जांच नहीं हुई", "Selfie check nahin hua"],
+  LIVENESS_FAILED: ["Selfie check failed", "सेल्फी जांच पास नहीं हुई", "Selfie check fail hua"],
+  VELOCITY_LIMIT: ["Too many tries in 10 minutes", "10 मिनट में बहुत कोशिशें", "10 minute mein bahut tries"],
+  GEO_MISMATCH: ["Rider was far from their city", "राइडर अपने शहर से दूर था", "Rider apne shehar se door tha"],
+  RETRY_LIMIT_EXCEEDED: ["All three tries used", "तीनों मौके खत्म", "Teeno tries khatam"],
+  MANUAL_OVERRIDE: ["Decided by hand", "हाथ से फैसला", "Haath se faisla"],
+};
+
+export function deskReason(code) {
+  return deskCopy[code] || deskCopy.TRIGGER_BLOCKED;
+}

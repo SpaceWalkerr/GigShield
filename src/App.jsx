@@ -152,13 +152,13 @@ function AppShell() {
               <Route path="/judge-demo" element={<JudgeDemoPage setSession={setSession} />} />
 
               <Route path="/dashboard" element={<DashboardPage session={session} setSession={setSession} />} />
-              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile" element={<ProfilePage session={session} setSession={setSession} />} />
               <Route path="/payout" element={<PayoutPage />} />
               <Route path="/payout-received" element={<PayoutReceivedPage />} />
               <Route path="/payout-history" element={<PayoutHistoryPage />} />
               <Route path="/predictive-history" element={<PredictiveHistoryPage />} />
               <Route path="/community-heatmap" element={<CommunityHeatmapPage />} />
-              <Route path="/team-protection" element={<TeamProtectionPage />} />
+              <Route path="/team-protection" element={<TeamProtectionPage session={session} />} />
               <Route path="/trust-center" element={<TrustCenterPage />} />
               <Route path="/admin-ops" element={<AdminOperationsPage />} />
 

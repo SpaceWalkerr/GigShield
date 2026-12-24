@@ -1,0 +1,210 @@
+.team-page {
+  overflow-x: clip;
+}
+.team-top {
+  display: grid;
+  gap: 1.5rem;
+}
+.team-off {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #eaf2fe;
+  line-height: 1.35;
+}
+.team-off > span {
+  flex: none;
+  color: #fff;
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  line-height: 0.9;
+}
+@media (min-width: 60rem) {
+  .team-top {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    align-items: end;
+    gap: 4rem;
+  }
+}
+
+.team-body {
+  display: grid;
+  gap: 2.5rem;
+}
+.team-body > * + * {
+  margin-top: 0;
+}
+.team-side {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+}
+.team-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.625rem;
+}
+.team-code {
+  display: grid;
+  gap: 0.75rem;
+}
+.team-code > .display {
+  white-space: nowrap;
+}
+.team-code > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+}
+@media (min-width: 60rem) {
+  .team-body {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    gap: 4.5rem;
+    align-items: start;
+  }
+}
+
+/* -------------------------------------------------------- the shared roof */
+.roof {
+  --seam: 14px;
+  position: relative;
+  padding: 1.125rem 0.75rem 0;
+}
+.roof-line {
+  --t: 8px;
+  position: absolute;
+  inset: 1.4375rem calc(var(--gutter) * -1) auto -100vw;
+}
+@media (min-width: 60rem) {
+  /* tied off at the last eyelet, clear of the form */
+  .roof-line {
+    right: 2rem;
+  }
+}
+.patch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 100%;
+  padding: 0.75rem 0.5rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.12), transparent 45%, rgb(4 26 66 / 0.26)),
+    url("/cover/tarp.webp") var(--fx) var(--fy) / 44rem auto,
+    var(--tarp);
+  color: #fff;
+  text-align: center;
+}
+/* welded hem */
+.patch::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed rgb(255 255 255 / 0.32);
+  pointer-events: none;
+}
+.patch > p {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-size: clamp(1rem, 2.3vw, 1.5rem);
+  line-height: 1.05;
+}
+.patch > .icon-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.patch.yours {
+  height: clamp(6.5rem, 17vw, 9.5rem);
+}
+.patch.yours > p {
+  font-size: clamp(1.75rem, 4.6vw, 3.25rem);
+}
+.patch.yours > span {
+  color: #eaf2fe;
+}
+.patch.yours > .eyelet {
+  --s: 24px;
+  position: absolute;
+  top: -4px;
+  z-index: 1;
+}
+.patch.yours > .eyelet:nth-child(1) {
+  left: 10px;
+}
+.patch.yours > .eyelet:nth-child(2) {
+  right: 10px;
+}
+.roof > ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(7rem, 17vw, 10rem);
+  gap: var(--seam);
+  list-style: none;
+  margin: var(--seam) 0 0;
+  padding: 0;
+}
+.roof li {
+  position: relative;
+}
+.roof li[data-fresh] > .patch {
+  animation: patch-in 460ms var(--ease-out) both;
+}
+@keyframes patch-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-3deg);
+  }
+}
+.patch-gap {
+  display: block;
+  height: 100%;
+  border: 2px dashed var(--line-2);
+  border-radius: 6px;
+}
+/* rope laced across the seams */
+.lace {
+  position: absolute;
+  z-index: 1;
+  left: 4%;
+  top: calc(var(--seam) * -1.35);
+  width: 92%;
+  height: calc(var(--seam) * 1.7);
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.lace.upright {
+  left: calc(var(--seam) * -1.35);
+  top: 5%;
+  width: calc(var(--seam) * 1.7);
+  height: 90%;
+}
+.roof li[data-fresh] > .lace {
+  animation: lace-in 420ms var(--ease-both) var(--wait) both;
+}
+@keyframes lace-in {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+  to {
+    clip-path: inset(-10px);
+  }
+}
+.roof li[data-fresh] > .lace.upright {
+  animation-name: lace-down;
+}
+@keyframes lace-down {
+  from {
+    clip-path: inset(-10px -10px 100%);
+  }
+  to {
+    clip-path: inset(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roof li[data-fresh] > :is(.patch, .lace) {
+    animation: none;
+  }
+}

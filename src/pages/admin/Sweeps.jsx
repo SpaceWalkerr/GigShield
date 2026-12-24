@@ -1,0 +1,107 @@
+import { triggerCopy } from "../../data/triggerCopy";
+import { useT } from "../../hooks/useT";
+import { formatCurrency } from "../../utils/format";
+import { onDate } from "../../utils/when";
+
+const riskWord = {
+  low: ["go", ["Clear", "साफ", "Clear"]],
+  medium: ["watch", ["Careful", "सावधान", "Careful"]],
+  high: ["stop", ["Work stopped", "काम रुका", "Kaam ruka"]],
+};
+
+/** Weather and air for every city, on demand or every two minutes. */
+export default function Sweeps({ ops }) {
+  const t = useT();
+  const { sweep, auto, setAuto } = ops;
+
+  return (
+    <div className="ops-stack">
+      <div className="slab ops-auto">
+        <div>
+          <h2 id="auto-sweep" className="t-3">
+            {t("Check every 2 minutes", "हर 2 मिनट पर जांचें", "Har 2 minute par check karo")}
+          </h2>
+          <p className="soft">{t("Only while this page is open.", "सिर्फ जब तक यह पेज खुला है।", "Sirf jab tak yeh page khula hai.")}</p>
+        </div>
+        <button type="button" role="switch" className="switch" aria-checked={auto} aria-labelledby="auto-sweep" onClick={() => setAuto((current) => !current)} />
+      </div>
+
+      {sweep.status === "error" ? (
+        <div className="note" data-level="stop" role="alert">
+          <div>
+            <strong>{t("The last check didn't go through", "पिछली जांच नहीं हो सकी", "Pichla check nahin ho saka")}</strong>
+            <p>
+              {t("The weather service didn't answer. Try again in a minute.", "मौसम सेवा ने जवाब नहीं दिया। एक मिनट बाद फिर कोशिश करें।", "Weather service ne jawab nahin diya. Ek minute baad phir try karo.")}
+            </p>
+            <p className="small muted">{sweep.error}</p>
+          </div>
+        </div>
+      ) : null}
+
+      {sweep.scannedAt ? (
+        <>
+          <section>
+            <h2 className="t-2">{t("What it found", "क्या मिला", "Kya mila")}</h2>
+            <p className="soft">
+              {t(
+                `${onDate(sweep.scannedAt, true)}. ${sweep.syncedCount} saved, ${sweep.expiredCount} old ones closed.`,
+                `${onDate(sweep.scannedAt, true)}। ${sweep.syncedCount} सेव हुए, ${sweep.expiredCount} पुराने बंद हुए।`,
+                `${onDate(sweep.scannedAt, true)}. ${sweep.syncedCount} save hue, ${sweep.expiredCount} purane band hue.`,
+              )}
+            </p>
+            <ul className="rows scan-rows">
+              {sweep.scans.map((scan) => {
+                const [level, word] = riskWord[String(scan.riskLevel || "low").toLowerCase()] || riskWord.low;
+                return (
+                  <li key={`${scan.city}-${scan.scannedAt}`}>
+                    <h3 className="t-4">{scan.city}</h3>
+                    <span className="level" data-level={level}>
+                      {t(...word)}
+                    </span>
+                    <p className="soft">
+                      {scan.triggerKey && triggerCopy[scan.triggerKey] ? `${t(...triggerCopy[scan.triggerKey].name)}${scan.zoneName ? `, ${scan.zoneName}` : ""}. ` : ""}
+                      {scan.notification}
+                    </p>
+                    <span className="num muted">{t(`${scan.confidence}% sure`, `${scan.confidence}% पक्का`, `${scan.confidence}% sure`)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="t-2">{t("What it started", "क्या शुरू हुआ", "Kya shuru hua")}</h2>
+            {sweep.claims.length || sweep.payouts.length ? (
+              <ul className="rows log-rows">
+                {sweep.payouts.slice(0, 6).map((payout) => (
+                  <li key={payout.id}>
+                    <strong className="num">{payout.payout_id}</strong>
+                    <span>{formatCurrency(Number(payout.payout_amount || 0))}</span>
+                    <span className="muted">{t("Waiting for a selfie", "सेल्फी का इंतज़ार", "Selfie ka intezaar")}</span>
+                  </li>
+                ))}
+                {sweep.claims.slice(0, 6).map((claim) => (
+                  <li key={claim.id}>
+                    <strong className="num">{claim.claim_number}</strong>
+                    <span className="num">{String(claim.worker_profile_id).slice(0, 8)}</span>
+                    <span className="muted">{claim.status}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="soft">{t("No claims or payouts. Nobody's zone was hit.", "कोई क्लेम या भुगतान नहीं। किसी का ज़ोन प्रभावित नहीं हुआ।", "Koi claim ya payout nahin. Kisi ka zone hit nahin hua.")}</p>
+            )}
+          </section>
+        </>
+      ) : sweep.status === "error" ? null : (
+        <p className="soft">
+          {t(
+            "Press “Check the cities now” to read live weather and air in New Delhi, Mumbai and Bengaluru.",
+            "नई दिल्ली, मुंबई और बेंगलुरु का लाइव मौसम और हवा देखने के लिए “अभी शहर जांचें” दबाएं।",
+            "New Delhi, Mumbai aur Bengaluru ka live mausam aur hawa dekhne ke liye “Abhi shehar check karo” dabao.",
+          )}
+        </p>
+      )}
+    </div>
+  );
+}

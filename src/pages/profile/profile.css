@@ -1,0 +1,279 @@
+.profile-cover {
+  overflow-x: clip;
+}
+.profile-top {
+  display: grid;
+  gap: 2rem;
+}
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.profile-sample {
+  margin-top: 0.75rem;
+  color: #eaf2fe;
+}
+.profile-sample a {
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+/* ------------------------------------------------- the card on its rope */
+.badge-hang {
+  position: relative;
+  z-index: 2;
+  width: 16.5rem;
+  margin: 1.5rem auto 0;
+  transform-origin: 50% -28rem;
+  animation: swing 3.2s cubic-bezier(0.36, 0, 0.64, 1) 200ms both;
+}
+@keyframes swing {
+  0% {
+    transform: rotate(9deg);
+  }
+  18% {
+    transform: rotate(-6deg);
+  }
+  36% {
+    transform: rotate(4deg);
+  }
+  54% {
+    transform: rotate(-2.4deg);
+  }
+  72% {
+    transform: rotate(1.3deg);
+  }
+  88% {
+    transform: rotate(-0.5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.badge-rope {
+  --t: 8px;
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: calc(100% + 0.875rem);
+  height: 60rem;
+  transform-origin: 50% 100%;
+}
+.badge-rope:nth-child(1) {
+  transform: rotate(-4deg);
+}
+.badge-rope:nth-child(2) {
+  transform: rotate(4deg);
+}
+.badge-clip {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 0.8125rem);
+  bottom: calc(100% - 1.125rem);
+  width: 1.625rem;
+  height: 2.5rem;
+  border-radius: 0.8125rem 0.8125rem 6px 6px;
+  background: linear-gradient(90deg, #8a989c, #f4f8f8 35%, #a9b6b9 60%, #6d7b80);
+  box-shadow: 0 3px 6px rgb(4 22 56 / 0.45);
+}
+.badge {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 44px rgb(4 22 56 / 0.5);
+  text-align: center;
+}
+.badge-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.875rem 1rem 0.875rem;
+  background: linear-gradient(rgb(8 49 122 / 0.3), rgb(8 49 122 / 0.3)), url("/cover/tarp.webp") 30% 40% / 34rem auto;
+  color: #fff;
+  font-size: 1.1875rem;
+}
+.badge-top > i {
+  position: absolute;
+  top: 0.5rem;
+  left: calc(50% - 1.375rem);
+  width: 2.75rem;
+  height: 0.625rem;
+  border-radius: 99px;
+  background: #06235a;
+}
+.badge-photo {
+  position: relative;
+  overflow: hidden;
+  width: 8.75rem;
+  aspect-ratio: 1;
+  margin: 1.125rem auto 0.875rem;
+  border-radius: 12px;
+  background: linear-gradient(#c3d6ee, #e3eefd);
+}
+/* the rider drawing, zoomed in on the helmet */
+.badge-photo > svg {
+  position: absolute;
+  width: 26rem;
+  max-width: none;
+  left: -7.6rem;
+  top: 0.35rem;
+}
+.badge-name {
+  padding-inline: 1rem;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.badge dl {
+  display: grid;
+  gap: 0;
+  margin: 0.875rem 1.125rem 1.25rem;
+}
+.badge dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4375rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.badge dt {
+  color: var(--ink-3);
+}
+.badge dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  text-align: right;
+}
+/* on a phone the card comes first, so its rope never crosses the words */
+@media (max-width: 59.99rem) {
+  .badge-hang {
+    order: -1;
+  }
+}
+@media (min-width: 60rem) {
+  .profile-top {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: end;
+  }
+  .badge-hang {
+    margin: 1rem 0 calc(-36px - 9rem) auto;
+    margin-right: 3.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-hang {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------- the rest */
+.profile-body {
+  display: grid;
+  gap: 3rem;
+}
+.profile-body > * + * {
+  margin-top: 0;
+}
+.how {
+  display: grid;
+  gap: 1.75rem;
+}
+.how-save {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+}
+.profile-side {
+  display: grid;
+  align-content: start;
+  gap: 3rem;
+}
+.standing {
+  display: grid;
+  gap: 0.875rem;
+}
+.standing-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink-2);
+}
+.standing-score > .t-1 {
+  color: var(--ink);
+}
+.standing-scale {
+  position: relative;
+  height: 0.875rem;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #a9693c calc(60% - 2px), var(--slab) 0 calc(60% + 2px), #9fadb3 0 calc(80% - 2px), var(--slab) 0 calc(80% + 2px), #dfab1c 0);
+}
+.standing-scale > i {
+  position: absolute;
+  left: var(--at);
+  top: 50%;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 6px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 5px rgb(10 30 40 / 0.5);
+  transform: translate(-50%, -50%);
+}
+.standing-bands {
+  display: grid;
+  grid-template-columns: 60fr 20fr 20fr;
+  color: var(--ink-2);
+}
+.messages {
+  display: grid;
+  gap: 1rem;
+}
+.messages > .link {
+  justify-self: start;
+}
+.messages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.messages .seg > button {
+  padding-inline: 0.375rem;
+}
+.message {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  gap: 0.25rem 0.875rem;
+  padding-block: 0.875rem;
+}
+.message > i {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.4375rem;
+  border-radius: 4px;
+  background: var(--f);
+}
+.message[data-read] > i {
+  background: var(--sky-2);
+}
+.message[data-read] strong {
+  font-weight: 600;
+}
+@media (min-width: 60rem) {
+  .profile-body {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    gap: 5rem;
+    padding-top: 3.5rem;
+  }
+  .profile-side {
+    padding-top: 8rem;
+  }
+}

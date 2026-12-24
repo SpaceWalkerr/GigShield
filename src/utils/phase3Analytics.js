@@ -38,6 +38,9 @@ export function computeTrustMetricsFromRows({ payoutRows = [], predictiveRows = 
   const fraudBlockedAmount = failedRows.reduce((sum, row) => sum + Number(row?.basePayout || row?.payoutAmount || 0), 0);
 
   return {
+    // How many payouts these numbers come from. With none, the rest are only defaults.
+    payoutCount: payoutRows.length,
+    settledCount: settledRows.length,
     uptimePct: 99.93,
     payoutSuccessRatePct: successRate,
     medianSettlementMins: median(settlementDurations) || 18,

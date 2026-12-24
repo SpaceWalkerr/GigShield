@@ -1,83 +1,121 @@
 import { useEffect, useState } from "react";
-import { getCommunityHeatmapRows } from "../utils/communityHeatmap";
-import { AppPageShell, AppSurface } from "../components/ui/app-page-shell";
+import { Link } from "react-router-dom";
+import PageCover from "../components/shell/PageCover";
+import { useT } from "../hooks/useT";
+import { getCommunityHeatmap } from "../utils/communityHeatmap";
+import "./community/community.css";
 
+const skyWords = [
+  [70, ["Work is stopping", "काम रुक रहा है", "Kaam ruk raha hai"]],
+  [50, ["Patchy", "रुक-रुक कर", "Ruk-ruk kar"]],
+  [0, ["Mostly clear", "ज़्यादातर साफ", "Zyadatar saaf"]],
+];
+
+/** One long monsoon sky, cut into cities. Darker and wetter means more work is stopping there. */
 export default function CommunityHeatmapPage() {
-  const [rows, setRows] = useState([]);
+  const t = useT();
+  const [data, setData] = useState(null);
+  const [picked, setPicked] = useState("");
 
   useEffect(() => {
     let alive = true;
-
-    const hydrateRows = async () => {
-      const nextRows = await getCommunityHeatmapRows({ limit: 500 });
-      if (!alive) return;
-      setRows(nextRows);
-    };
-
-    hydrateRows();
-
+    getCommunityHeatmap({ limit: 500 }).then((next) => {
+      if (alive) setData(next);
+    });
     return () => {
       alive = false;
     };
   }, []);
 
+  const rows = data ? [...data.rows].sort((a, b) => b.disruptionScore - a.disruptionScore).slice(0, 8) : [];
+  const open = rows.find((row) => row.city === picked) || rows[0];
+  const word = (score) => t(...skyWords.find(([from]) => score >= from)[1]);
+
   return (
-    <AppPageShell badge="Community Heatmap" backTo="/dashboard" backLabel="Dashboard">
-      <div className="w-full px-0 py-4">
-        <header className="mb-8">
-          <p className="mb-2 text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500">Live Social Proof</p>
-          <h1 className="text-4xl font-black leading-none tracking-tighter text-white sm:text-5xl">City disruption and payout pulse</h1>
-        </header>
-
-        <section className="grid md:grid-cols-2 gap-5">
-          {rows.length === 0 && (
-            <AppSurface className="p-6">
-              <p className="text-sm font-semibold text-zinc-400">Loading live city signals...</p>
-            </AppSurface>
+    <main>
+      <PageCover>
+        <h1 className="t-1">{t("What riders are seeing", "राइडर क्या देख रहे हैं", "Riders kya dekh rahe hain")}</h1>
+        <p className="lede">
+          {t(
+            "One sky, cut into cities. The darker it is, the more work is stopping there.",
+            "एक आसमान, शहरों में बंटा। जितना काला, वहां उतना ज़्यादा काम रुक रहा है।",
+            "Ek aasmaan, shehron mein banta hua. Jitna kaala, wahan utna zyada kaam ruk raha hai.",
           )}
-          {rows.map((row) => (
-            <AppSurface key={row.city} className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-black tracking-tight text-white">{row.city}</h2>
-                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">{row.activeRiders} active riders</span>
-              </div>
+        </p>
+      </PageCover>
 
-              <div className="space-y-3">
-                <div>
-                  <div className="mb-1 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-zinc-500">
-                    <span>Disruption Intensity</span>
-                    <span>{row.disruptionScore}%</span>
+      <section className="skies under-hem" aria-label={t("Cities", "शहर", "Shehar")} aria-busy={!data}>
+        {data ? (
+          <ol>
+            {rows.map((row) => {
+              const dark = Math.min(1, Math.max(0, (row.disruptionScore - 25) / 60));
+              const isOpen = row === open;
+              return (
+                <li key={row.city} data-open={isOpen || undefined} style={{ "--dark": dark.toFixed(2) }}>
+                  <span className="skies-sky" aria-hidden="true" />
+                  <span className="rainfall" aria-hidden="true" />
+                  <button type="button" aria-expanded={isOpen} onClick={() => setPicked(row.city)}>
+                    <span className="display">{row.city}</span>
+                    <strong className="num">{row.disruptionScore}%</strong>
+                  </button>
+                  <div className="skies-more" aria-hidden={!isOpen}>
+                    <p>{word(row.disruptionScore)}</p>
+                    <dl>
+                      <div>
+                        <dt>{t("Got paid for it", "भुगतान मिला", "Payout mila")}</dt>
+                        <dd className="num">{row.payoutActivity}%</dd>
+                      </div>
+                      <div>
+                        <dt>{t("How busy it is", "कितनी हलचल", "Kitni halchal")}</dt>
+                        <dd className="num">{row.trustPulse}%</dd>
+                      </div>
+                      <div>
+                        <dt>{t("Reports", "रिपोर्ट", "Reports")}</dt>
+                        <dd className="num">{row.reports}</dd>
+                      </div>
+                    </dl>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-red-500" style={{ width: `${row.disruptionScore}%` }} />
-                  </div>
-                </div>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="skies-wait" role="status">
+            <span className="waiting" aria-hidden="true" />
+            {t("Looking at the sky", "आसमान देख रहे हैं", "Aasmaan dekh rahe hain")}
+          </p>
+        )}
+      </section>
 
-                <div>
-                  <div className="mb-1 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-zinc-500">
-                    <span>Payout Activity</span>
-                    <span>{row.payoutActivity}%</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-emerald-500" style={{ width: `${row.payoutActivity}%` }} />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-zinc-500">
-                    <span>Trust Pulse</span>
-                    <span>{row.trustPulse}%</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-white" style={{ width: `${row.trustPulse}%` }} />
-                  </div>
-                </div>
-              </div>
-            </AppSurface>
-          ))}
-        </section>
+      <div className="wrap page-body skies-body">
+        {data ? (
+          <p className="soft">
+            {data.source === "live"
+              ? t("From forecasts riders have run on GigShield.", "GigShield पर राइडर के किए पूर्वानुमानों से।", "GigShield par riders ke kiye forecasts se.")
+              : t("These are sample numbers, not live reports.", "ये नमूना आंकड़े हैं, लाइव रिपोर्ट नहीं।", "Yeh sample numbers hain, live reports nahin.")}{" "}
+            {rows.some((row) => row.own)
+              ? t(
+                  `${rows.find((row) => row.own).city} uses your own forecasts.`,
+                  `${rows.find((row) => row.own).city} में आपके अपने पूर्वानुमान हैं।`,
+                  `${rows.find((row) => row.own).city} mein aapke apne forecasts hain.`,
+                )
+              : null}
+          </p>
+        ) : null}
+        <div className="skies-next">
+          <h2 className="t-1">{t("See it street by street", "गली-गली देखें", "Gali-gali dekho")}</h2>
+          <p className="lede soft">
+            {t(
+              "Income Radar shows which part of your city to start in, and which to leave.",
+              "इनकम रडार बताता है कि शहर के किस हिस्से से शुरू करें और कहां से निकलें।",
+              "Income Radar batata hai ki shehar ke kis hisse se shuru karein aur kahan se niklein.",
+            )}
+          </p>
+          <Link to="/income-radar" className="btn btn-tarp btn-lg">
+            {t("Open Income Radar", "इनकम रडार खोलें", "Income Radar kholo")}
+          </Link>
+        </div>
       </div>
-    </AppPageShell>
+    </main>
   );
 }
-

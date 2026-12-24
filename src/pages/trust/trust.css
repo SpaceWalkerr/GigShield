@@ -1,0 +1,138 @@
+.proof {
+  overflow: clip;
+  padding-top: clamp(2.25rem, 5vw, 4rem);
+}
+.proof-line {
+  --t: 9px;
+  position: relative;
+  margin-block: clamp(1.5rem, 4vw, 2.75rem) 1rem;
+}
+.proof-line > .rope {
+  position: absolute;
+  inset: calc(50% - 4.5px) 0 auto;
+}
+.proof-line > ol {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin-block: 0;
+}
+.proof-line .knot {
+  display: block;
+  width: clamp(1.75rem, 7vw, 4.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow: 0 4px 10px rgb(20 40 50 / 0.3);
+}
+.proof-line .knot::before {
+  inset: 22%;
+  background: var(--ground);
+}
+.proof-line .knot::after {
+  inset: 14%;
+  background:
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.7), transparent 42%),
+    repeating-linear-gradient(118deg, #d5f93c 0 4px, #9cc909 6px 8px);
+  transition-duration: 420ms;
+  transition-delay: calc(var(--i) * 55ms);
+}
+.proof-two {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem) 0;
+}
+.proof-two > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
+}
+.proof-two .ring {
+  --ring: 13rem;
+  flex: none;
+  filter: drop-shadow(0 12px 16px rgb(20 34 40 / 0.26));
+}
+.proof-two .ring-hole {
+  background: var(--slab);
+}
+.proof-two .ring-hole::after {
+  box-shadow: inset 0 6px 14px rgb(20 40 50 / 0.3);
+}
+.proof-two .ring + div {
+  flex: 1 1 14rem;
+}
+.proof-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.2;
+}
+.proof-time > strong {
+  font-size: 4rem;
+  font-weight: 400;
+  line-height: 0.95;
+}
+.proof-held > .display {
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  line-height: 0.95;
+}
+.proof-two .soft {
+  max-width: 26rem;
+  margin-top: 0.5rem;
+}
+.proof-rules {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem) 0;
+}
+.proof-rules > .rows {
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+.proof-rules li {
+  display: grid;
+  gap: 0.375rem 2.5rem;
+  padding-block: 1.25rem;
+}
+.proof-rules .link {
+  justify-self: start;
+}
+.proof-logs {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+.proof-logs .rows,
+.proof-logs h2 + .soft {
+  margin-top: 1rem;
+}
+.proof-logs li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.875rem;
+}
+.proof-logs li > span:not(.level) {
+  flex: 1;
+  display: grid;
+  line-height: 1.35;
+}
+.proof-logs li > .level {
+  min-width: 7.5rem;
+  text-transform: capitalize;
+}
+@media (min-width: 60rem) {
+  .proof-two {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: center;
+    gap: 5rem;
+  }
+  .proof-rules li {
+    grid-template-columns: 22rem minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .proof-logs {
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+  }
+}
