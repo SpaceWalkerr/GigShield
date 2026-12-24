@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import DayStrip, { clock, coverHours } from "../../components/ui/DayStrip";
+import DayStrip from "../../components/ui/DayStrip";
 import planDetails from "../../data/planDetails.json";
 import { useT } from "../../hooks/useT";
 import { formatCurrency } from "../../utils/format";
+import { clock, coverHours } from "../../utils/dayHours";
 import { getDailyPayoutCap } from "../../utils/payout";
 
 export default function DayPlans() {

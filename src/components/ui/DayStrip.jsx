@@ -1,17 +1,5 @@
+import { clock, coverHours } from "../../utils/dayHours";
 import { useT } from "../../hooks/useT";
-
-/** "07:00 - 22:00" to [7, 22]; "24 x 7" to [0, 24]. */
-// eslint-disable-next-line react-refresh/only-export-components
-export function coverHours(text) {
-  const match = String(text).match(/(\d{1,2}):\d{2}\s*-\s*(\d{1,2}):\d{2}/);
-  return match ? [Number(match[1]), Number(match[2])] : [0, 24];
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function clock(hour) {
-  const h = hour % 24;
-  return `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
-}
 
 /**
  * One whole day, midnight to midnight, with the tarp pulled over the hours a

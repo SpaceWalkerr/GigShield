@@ -677,24 +677,6 @@ html[lang="hi"] .hero-title {
   }
 }
 
-/* ----------------------------------------------------------------- steps */
-.steps {
-  overflow: hidden;
-  padding: clamp(3.5rem, 8vw, 7rem) 0;
-  background-image: linear-gradient(rgb(222 229 229 / 0.7), rgb(222 229 229 / 0.7)), url("/cover/sky.webp");
-}
-.steps-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.5rem 3rem;
-  margin-bottom: clamp(2rem, 4vw, 3rem);
-}
-.steps .knots > li > p {
-  color: var(--ink-2);
-}
-
 /* ----------------------------------------------------------------- plans */
 .plans {
   padding: clamp(3.5rem, 8vw, 7rem) 0;

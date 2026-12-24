@@ -16,7 +16,7 @@ export default function CityTeaser() {
   const worst = radar.zones.findIndex((zone) => zone.id === radar.highestRiskZone.id);
 
   const pin = (index, level, note) => (
-    <div className="city-pin" data-level={level} style={{ left: `${zonePlaces[index].x * 100}%`, top: `${zonePlaces[index].y * 100}%` }}>
+    <div className="city-pin" data-level={level} data-side={zonePlaces[index].x > 0.72 ? "right" : undefined} style={{ left: `${zonePlaces[index].x * 100}%`, top: `${zonePlaces[index].y * 100}%` }}>
       <span>
         {radar.zones[index].name}
         <small>{note}</small>
