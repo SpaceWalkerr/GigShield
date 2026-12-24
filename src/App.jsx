@@ -1,28 +1,23 @@
-import React, { lazy, Suspense, useEffect, useRef } from "react";
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import NotificationStack from "./components/NotificationStack";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import ARIAChat from "./components/ARIAChat";
 import Navbar from "./components/Navbar";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import NotificationStack from "./components/NotificationStack";
+import PageCover from "./components/shell/PageCover";
+import SiteFooter from "./components/shell/SiteFooter";
+import TabBar from "./components/shell/TabBar";
+import { CoverContext } from "./components/shell/coverContext";
+import { isAppPath } from "./components/shell/nav";
 import { useHydratedSession } from "./hooks/useHydratedSession";
+import { useT } from "./hooks/useT";
 import { getRouterBasename } from "./utils/authRedirect";
+import { formatCurrency } from "./utils/format";
 import { pushNotification } from "./utils/notifications";
 import { fetchWorkerClaimAlerts } from "./services/backend/claimStatusService";
 import {
   fetchLatestOpenPayoutCandidateFromBackend,
   fetchRecentPayoutAlertsFromBackend,
 } from "./services/backend/payoutService";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
@@ -35,9 +30,7 @@ const FraudGuardPage = lazy(() => import("./pages/FraudGuardPage"));
 const PayoutPage = lazy(() => import("./pages/PayoutPage"));
 const PayoutReceivedPage = lazy(() => import("./pages/PayoutReceivedPage"));
 const PayoutHistoryPage = lazy(() => import("./pages/PayoutHistoryPage"));
-const PredictiveHistoryPage = lazy(
-  () => import("./pages/PredictiveHistoryPage"),
-);
+const PredictiveHistoryPage = lazy(() => import("./pages/PredictiveHistoryPage"));
 const CommunityHeatmapPage = lazy(() => import("./pages/CommunityHeatmapPage"));
 const TeamProtectionPage = lazy(() => import("./pages/TeamProtectionPage"));
 const TrustCenterPage = lazy(() => import("./pages/TrustCenterPage"));
@@ -45,62 +38,73 @@ const AdminOperationsPage = lazy(() => import("./pages/AdminOperationsPage"));
 const GetProtected = lazy(() => import("./pages/GetProtected"));
 const JudgeDemoPage = lazy(() => import("./pages/JudgeDemoPage"));
 
-// Simple Error Boundary for Page Routes
+function PageError() {
+  const t = useT();
+  return (
+    <main>
+      <PageCover>
+        <div role="alert">
+          <h1 className="t-1">{t("This page didn't load", "यह पेज नहीं खुला", "Yeh page nahin khula")}</h1>
+          <p className="lede">
+            {t(
+              "Check your connection, then reload. If it keeps happening, start again from the home page.",
+              "अपना कनेक्शन जांचें और दोबारा लोड करें। फिर भी न खुले तो होम पेज से शुरू करें।",
+              "Apna connection check karo aur reload karo. Phir bhi na khule toh home page se shuru karo.",
+            )}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-rope" onClick={() => window.location.reload()}>
+              {t("Reload page", "पेज दोबारा लोड करें", "Page reload karo")}
+            </button>
+            <button type="button" className="btn btn-line" onClick={() => window.location.assign(import.meta.env.BASE_URL)}>
+              {t("Go to home page", "होम पेज पर जाएं", "Home page par jao")}
+            </button>
+          </div>
+        </div>
+      </PageCover>
+    </main>
+  );
+}
+
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { hasError: false };
   }
+
   static getDerivedStateFromError() {
     return { hasError: true };
   }
+
   componentDidCatch(error, errorInfo) {
     console.error("ErrorBoundary caught an error", error, errorInfo);
   }
+
   render() {
-    if (this.state.hasError) {
-      return (
-        <div
-          role="alert"
-          className="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center px-6 pb-16 pt-28 text-white"
-        >
-          <h2 className="text-3xl font-black tracking-tight">
-            This page didn&apos;t load
-          </h2>
-          <p className="mt-3 text-base leading-7 text-zinc-300">
-            Check your connection, then reload. If it keeps happening, go back
-            to the home page and try again from there.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="min-h-12 rounded-xl bg-cyan-300 px-6 font-semibold text-zinc-950 transition-colors hover:bg-cyan-200"
-            >
-              Reload page
-            </button>
-            <button
-              type="button"
-              onClick={() => window.location.assign(import.meta.env.BASE_URL)}
-              className="min-h-12 rounded-xl border border-white/15 bg-white/5 px-6 font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              Go to home page
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
+    return this.state.hasError ? <PageError /> : this.props.children;
   }
 }
 
-function ProtectedRoute({ children }) {
-  return children;
+function PageLoading() {
+  const t = useT();
+  return (
+    <main className="page-loading">
+      <span className="waiting" role="status">
+        <span className="sr-only">{t("Loading", "लोड हो रहा है", "Load ho raha hai")}</span>
+      </span>
+    </main>
+  );
 }
 
-import ARIAChat from "./components/ARIAChat";
-
 function App() {
+  // Preview builds run inside a frame that owns the address bar
+  if (import.meta.env.VITE_ROUTER === "memory") {
+    return (
+      <MemoryRouter>
+        <AppShell />
+      </MemoryRouter>
+    );
+  }
   return (
     <BrowserRouter basename={getRouterBasename()}>
       <AppShell />
@@ -109,184 +113,77 @@ function App() {
 }
 
 function AppShell() {
-  const location = useLocation();
+  const t = useT();
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
   const { session, sessionReady, setSession } = useHydratedSession();
+  const [coverHeight, setCoverHeight] = useState(0);
+  const inApp = isAppPath(pathname);
 
   useEffect(() => {
-    const lenis = new Lenis();
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-  }, []);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, [location.pathname]);
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
 
   return (
-    <>
+    <CoverContext.Provider value={setCoverHeight}>
+      <a className="skip-link" href="#content">
+        {t("Skip to content", "सीधे सामग्री पर जाएं", "Seedha content par jao")}
+      </a>
       <WorkerNotificationBridge session={session} sessionReady={sessionReady} />
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        draggable
-        theme="dark"
-        toastClassName="!rounded-2xl !border !border-white/10 !bg-[#111318] !shadow-2xl !font-sans !text-sm !text-zinc-100"
-      />
       <NotificationStack />
       <Navbar />
-      <div className="min-h-screen bg-transparent">
-        <ErrorBoundary>
-          <Suspense
-            fallback={
-              <div className="flex min-h-screen items-center justify-center bg-[#09090b]">
-                <div className="h-10 w-10 rounded-full border-4 border-white/15 border-t-cyan-300 animate-spin" />
-              </div>
-            }
-          >
+
+      <div className={inApp ? "stage has-tabbar" : "stage"} id="content">
+        <div className="cover" style={{ height: coverHeight }} data-off={coverHeight === 0 || undefined} aria-hidden="true">
+          <div className="cover-cloth" />
+          <div className="cover-hem" />
+        </div>
+
+        <ErrorBoundary key={pathname}>
+          <Suspense fallback={<PageLoading />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
-              <Route
-                path="/judge-demo"
-                element={<JudgeDemoPage setSession={setSession} />}
-              />
               <Route path="/product" element={<ProductPage />} />
               <Route path="/income-radar" element={<IncomeRadarPage />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/triggers" element={<TriggerPage />} />
               <Route path="/fraud-guard" element={<FraudGuardPage />} />
               <Route path="/get-protected" element={<GetProtected />} />
-              <Route
-                path="/signin"
-                element={<Navigate to="/dashboard" replace />}
-              />
-              <Route
-                path="/signup"
-                element={<Navigate to="/dashboard" replace />}
-              />
-              <Route
-                path="/auth"
-                element={<Navigate to="/dashboard" replace />}
-              />
-              <Route
-                path="/auth/callback"
-                element={<Navigate to="/dashboard" replace />}
-              />
+              <Route path="/judge-demo" element={<JudgeDemoPage setSession={setSession} />} />
 
-              {/* Protected Routes */}
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <DashboardPage session={session} setSession={setSession} />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <ProfilePage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/payout"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <PayoutPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/payout-received"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <PayoutReceivedPage />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/dashboard" element={<DashboardPage session={session} setSession={setSession} />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/payout" element={<PayoutPage />} />
+              <Route path="/payout-received" element={<PayoutReceivedPage />} />
+              <Route path="/payout-history" element={<PayoutHistoryPage />} />
+              <Route path="/predictive-history" element={<PredictiveHistoryPage />} />
+              <Route path="/community-heatmap" element={<CommunityHeatmapPage />} />
+              <Route path="/team-protection" element={<TeamProtectionPage />} />
+              <Route path="/trust-center" element={<TrustCenterPage />} />
+              <Route path="/admin-ops" element={<AdminOperationsPage />} />
+
+              {/* Sign-in is switched off for now: every account route opens the cover page */}
+              <Route path="/signin" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
               <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
               <Route path="/auth/callback" element={<Navigate to="/dashboard" replace />} />
-              <Route
-                path="/payout-history"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <PayoutHistoryPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/predictive-history"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <PredictiveHistoryPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/community-heatmap"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <CommunityHeatmapPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/team-protection"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <TeamProtectionPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/trust-center"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <TrustCenterPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/support"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <Navigate to="/dashboard" replace />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <Navigate to="/admin-ops" replace />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin-ops"
-                element={
-                  <ProtectedRoute session={session} sessionReady={sessionReady}>
-                    <AdminOperationsPage />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Catch-all redirect */}
+              <Route path="/support" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/admin" element={<Navigate to="/admin-ops" replace />} />
+              {/* Older links used a slash here */}
+              <Route path="/payout/received" element={<Navigate to="/payout-received" replace />} />
+              <Route path="/payout/history" element={<Navigate to="/payout-history" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>
+
+        <SiteFooter />
+        <ARIAChat session={session} />
       </div>
-      <ARIAChat session={session} />
-    </>
+
+      {inApp ? <TabBar /> : null}
+      {navigationType === "PUSH" && !inApp ? <div key={pathname} className="wipe" aria-hidden="true" /> : null}
+    </CoverContext.Provider>
   );
 }
 
@@ -300,6 +197,12 @@ function WorkerNotificationBridge({ session, sessionReady }) {
 
     let alive = true;
 
+    const announce = (key, notification) => {
+      if (seenIdsRef.current.has(key)) return;
+      seenIdsRef.current.add(key);
+      pushNotification(notification);
+    };
+
     const syncNotifications = async () => {
       const [claims, payouts, openPayout] = await Promise.all([
         fetchWorkerClaimAlerts({ limit: 3 }),
@@ -312,40 +215,18 @@ function WorkerNotificationBridge({ session, sessionReady }) {
       }
 
       claims.forEach((claim) => {
-        const key = `claim-${claim.id}-${claim.status}`;
-        if (seenIdsRef.current.has(key)) return;
-        seenIdsRef.current.add(key);
-
-        pushNotification({
-          type:
-            claim.status === "paid" || claim.status === "approved"
-              ? "success"
-              : "info",
+        announce(`claim-${claim.id}-${claim.status}`, {
+          type: claim.status === "paid" || claim.status === "approved" ? "success" : "info",
           category: "claims",
           title:
-            claim.status === "approved"
-              ? "Claim approved"
-              : claim.status === "paid"
-                ? "Claim settled"
-                : "Protection started",
-          message:
-            claim.recommendation ||
-            `GigShield created ${claim.claimNumber} for ${claim.city || "your area"}.`,
+            claim.status === "approved" ? "Claim approved" : claim.status === "paid" ? "Claim settled" : "Protection started",
+          message: claim.recommendation || `GigShield created ${claim.claimNumber} for ${claim.city || "your area"}.`,
         });
       });
 
       payouts.forEach((payout) => {
-        const key = `payout-${payout.payoutId}-${payout.lifecycleStatus}`;
-        if (seenIdsRef.current.has(key)) return;
-        seenIdsRef.current.add(key);
-
-        pushNotification({
-          type:
-            payout.lifecycleStatus === "settled"
-              ? "success"
-              : payout.lifecycleStatus === "failed"
-                ? "error"
-                : "info",
+        announce(`payout-${payout.payoutId}-${payout.lifecycleStatus}`, {
+          type: payout.lifecycleStatus === "settled" ? "success" : payout.lifecycleStatus === "failed" ? "error" : "info",
           category: "payouts",
           title:
             payout.lifecycleStatus === "settled"
@@ -353,23 +234,17 @@ function WorkerNotificationBridge({ session, sessionReady }) {
               : payout.lifecycleStatus === "failed"
                 ? "Payout needs attention"
                 : "Payout queued",
-          message: `${payout.payoutId} · INR ${Number(payout.payoutAmount || 0)}`,
+          message: `${formatCurrency(Number(payout.payoutAmount || 0))}, reference ${payout.payoutId}`,
         });
       });
 
       if (openPayout?.payoutId) {
-        const key = `open-payout-${openPayout.payoutId}`;
-        if (!seenIdsRef.current.has(key)) {
-          seenIdsRef.current.add(key);
-          pushNotification({
-            type: "info",
-            category: "payouts",
-            title: "Verification pending",
-            message: `Open the payout flow to verify and receive ${Number(
-              openPayout.payoutAmount || 0,
-            )}.`,
-          });
-        }
+        announce(`open-payout-${openPayout.payoutId}`, {
+          type: "info",
+          category: "payouts",
+          title: "Verification pending",
+          message: `Open Payouts to verify and receive ${formatCurrency(Number(openPayout.payoutAmount || 0))}.`,
+        });
       }
     };
 

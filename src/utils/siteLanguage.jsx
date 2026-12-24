@@ -3,6 +3,12 @@ import { languageModes } from "./i18n";
 
 const siteLanguageStorageKey = "gigshieldLanguageMode";
 
+const htmlLang = {
+  [languageModes.ENGLISH]: "en",
+  [languageModes.HINDI]: "hi",
+  [languageModes.HINGLISH]: "hi-Latn",
+};
+
 function sanitizeLanguageMode(value) {
   if (
     value === languageModes.ENGLISH ||
@@ -49,6 +55,11 @@ export function SiteLanguageProvider({ children }) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  // Fonts, line heights and screen readers all follow the page language
+  useEffect(() => {
+    document.documentElement.lang = htmlLang[languageMode] || "en";
+  }, [languageMode]);
 
   const value = useMemo(
     () => ({ languageMode, setLanguageMode }),

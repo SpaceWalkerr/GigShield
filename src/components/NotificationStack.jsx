@@ -1,35 +1,61 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { subscribeNotifications } from "../utils/notifications";
+import { useT } from "../hooks/useT";
+
+const levelByType = { success: "go", error: "stop", warning: "warn", info: "watch" };
+const visibleMs = 6000;
 
 function NotificationStack() {
+  const t = useT();
   const [items, setItems] = useState([]);
+  const timers = useRef(new Map());
 
-  useEffect(() => {
-    const unsubscribe = subscribeNotifications((notification) => {
-      setItems((current) => [notification, ...current].slice(0, 4));
-      window.setTimeout(() => {
-        setItems((current) => current.filter((entry) => entry.id !== notification.id));
-      }, 3500);
-    });
-
-    return unsubscribe;
+  const dismiss = useCallback((id) => {
+    window.clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+    setItems((current) => current.filter((entry) => entry.id !== id));
   }, []);
 
-  if (items.length === 0) {
-    return null;
-  }
+  const schedule = useCallback(
+    (id) => {
+      window.clearTimeout(timers.current.get(id));
+      timers.current.set(id, window.setTimeout(() => dismiss(id), visibleMs));
+    },
+    [dismiss],
+  );
+
+  useEffect(() => {
+    const pending = timers.current;
+    const unsubscribe = subscribeNotifications((notification) => {
+      setItems((current) => [notification, ...current].slice(0, 4));
+      schedule(notification.id);
+    });
+    return () => {
+      unsubscribe();
+      pending.forEach((timer) => window.clearTimeout(timer));
+      pending.clear();
+    };
+  }, [schedule]);
 
   return (
-    <div className="fixed right-4 top-4 z-50 flex w-[320px] flex-col gap-2">
+    <div className="toasts no-print" role="status" aria-live="polite">
       {items.map((item) => (
         <article
           key={item.id}
-          className="rounded-xl border border-coal-200 bg-white px-3 py-2 shadow-edge"
-          role="status"
+          className="toast"
+          data-level={levelByType[item.type] || "watch"}
+          onMouseEnter={() => window.clearTimeout(timers.current.get(item.id))}
+          onMouseLeave={() => schedule(item.id)}
         >
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-coal-500">{item.type}</p>
-          <p className="mt-1 text-sm font-semibold text-coal-900">{item.title}</p>
-          {item.message ? <p className="mt-1 text-xs text-coal-600">{item.message}</p> : null}
+          <span className="mark" aria-hidden="true" />
+          <div>
+            <strong>{item.title}</strong>
+            {item.message ? <p>{item.message}</p> : null}
+          </div>
+          <button type="button" className="icon-btn" onClick={() => dismiss(item.id)} aria-label={t("Dismiss", "हटाएं", "Hatao")}>
+            <X size={18} strokeWidth={2.5} aria-hidden="true" />
+          </button>
         </article>
       ))}
     </div>
@@ -37,4 +63,3 @@ function NotificationStack() {
 }
 
 export default NotificationStack;
-

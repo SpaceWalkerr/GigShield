@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { toast } from "react-toastify";
+import { pushNotification } from "../utils/notifications";
 import { checkGigShieldRisk } from "../lib/gigshieldApi";
 import { formatCurrency } from "../utils/format";
 import {
