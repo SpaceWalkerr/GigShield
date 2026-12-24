@@ -162,6 +162,11 @@
 }
 
 /* ------------------------------------------------------------------ menu */
+/* .tarp is relative, which would hang the menu at the top of the page and jump there */
+dialog.menu {
+  position: fixed;
+  inset: 0 0 auto;
+}
 .menu {
   width: 100%;
   max-width: none;
@@ -641,6 +646,12 @@
   flex-direction: column;
   animation: dialog-in 260ms var(--ease-out);
 }
+@keyframes dialog-in {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
 .chat::backdrop {
   background: rgb(20 34 40 / 0.35);
 }
@@ -695,6 +706,7 @@
 .chat-log .bot ul {
   margin: 0;
   padding-left: 1.125rem;
+  list-style: disc;
 }
 .chat-quick {
   display: grid;

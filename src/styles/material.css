@@ -10,6 +10,11 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+/* the page holds still behind the menu and the chat */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 
 body {
   margin: 0;
@@ -42,8 +47,7 @@ body {
   border-radius: 4px;
 }
 
-.on-tarp :focus-visible,
-.on-dark :focus-visible {
+.on-tarp :focus-visible {
   outline-color: #fff;
 }
 
@@ -189,16 +193,6 @@ label[for] {
   background-image: linear-gradient(rgb(8 49 122 / 0.12), rgb(8 49 122 / 0.12)), url("/cover/tarp.webp");
 }
 
-/* welded hem: two lines run just inside the edge */
-.hemmed::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 1.5px solid rgb(255 255 255 / 0.26);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
 /* aluminium eyelets, one per corner */
 .eyelets {
   position: absolute;
@@ -316,11 +310,6 @@ label[for] {
 /* ------------------------------------------------------------------- sky */
 .sky {
   background: #aab6b8 url("/cover/sky.webp") 50% 70% / cover;
-}
-
-/* light falling through the tarp */
-.under-light {
-  background: linear-gradient(#7fb2f3, #b3d1fa 9rem, var(--shade-1) 24rem);
 }
 
 /* ------------------------------------------------------------------ rain */
