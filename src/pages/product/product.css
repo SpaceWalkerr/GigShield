@@ -9,15 +9,11 @@
   padding: 0;
 }
 .story-steps > li {
+  position: relative;
   display: grid;
   align-content: center;
   gap: 0.75rem;
   min-height: 72svh;
-}
-.story-time {
-  color: var(--tarp-deep);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 .story-checks {
   display: grid;

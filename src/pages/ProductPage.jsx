@@ -103,7 +103,7 @@ export default function ProductPage() {
     { to: "/income-radar", name: t("Income Radar", "इनकम रडार", "Income Radar"), text: t("Which zone to start in, and when to leave.", "किस ज़ोन से शुरू करें, कब निकलें।", "Kis zone se shuru karein, kab niklein.") },
     { to: "/fraud-guard", name: t("Fraud checks", "धोखाधड़ी जांच", "Fraud checks"), text: t("Four checks that keep the money for real riders.", "चार जांच, ताकि पैसा असली राइडर्स को मिले।", "Chaar checks, taaki paisa asli riders ko mile.") },
     { to: "/team-protection", name: t("Team cover", "टीम कवर", "Team cover"), text: t("Tie your cover together with friends and pay less.", "दोस्तों के साथ कवर जोड़ें और कम दें।", "Doston ke saath cover jodo aur kam do.") },
-    { to: "/community-heatmap", name: t("Community map", "राइडर मैप", "Community map"), text: t("Reports from riders on the road right now.", "सड़क पर मौजूद राइडर्स की रिपोर्ट।", "Sadak par maujood riders ki reports.") },
+    { to: "/community-heatmap", name: t("Community map", "राइडर मैप", "Community map"), text: t("See where work is stopping, city by city.", "देखें किस शहर में काम रुक रहा है।", "Dekho kis shehar mein kaam ruk raha hai.") },
   ];
 
   return (
@@ -137,7 +137,8 @@ export default function ProductPage() {
         <ol ref={list} className="story-steps">
           {story.map((step, index) => (
             <li key={step.title} data-index={index} data-active={index === active || undefined}>
-              <p className="story-time">{step.time}</p>
+              {/* the clock in the picture shows this */}
+              <p className="sr-only">{step.time}</p>
               <h2 className="t-2">{step.title}</h2>
               {step.text ? <p className="lede soft">{step.text}</p> : null}
               {step.checks ? (
