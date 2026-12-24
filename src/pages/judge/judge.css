@@ -1,0 +1,136 @@
+.judge-top {
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+}
+.judge-top > div:first-child {
+  width: 100%;
+}
+.judge-top .ring {
+  --ring: min(17rem, 72vw);
+}
+.judge-clock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.2;
+}
+.judge-clock > strong {
+  font-size: calc(var(--ring) * 0.4);
+  font-weight: 400;
+  line-height: 0.9;
+}
+.judge-say {
+  margin-top: 1.25rem;
+}
+.judge-say > p {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.judge-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 60rem) {
+  .judge-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5rem;
+    min-height: 22rem;
+  }
+  .judge-top .ring {
+    --ring: 21rem;
+  }
+}
+
+/* five stops tied along one rope */
+.stops {
+  --t: 8px;
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(2.5rem, 5vw, 4rem) 1rem;
+}
+.stops-rope {
+  position: absolute;
+  left: calc(var(--gutter) + 0.6875rem);
+  top: 0;
+  bottom: 0;
+  width: var(--t);
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.35), transparent 42%, rgb(30 48 0 / 0.42)),
+    repeating-linear-gradient(152deg, #dcff62 0 3px, #a9d413 5px 6px, #7fa800 7px 8px);
+}
+.stops > ol {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  list-style: none;
+  margin-block: 0;
+}
+.stops li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.5rem;
+  padding-left: 3.25rem;
+}
+.stops .knot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+}
+.stops .knot::before {
+  background: var(--ground);
+}
+.stops-time {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.stops li[data-now] :is(.stops-time, h2) {
+  color: var(--tarp-deep);
+}
+.stops .btn {
+  margin-top: 0.5rem;
+}
+@media (min-width: 68rem) {
+  .stops-rope {
+    inset: calc(clamp(2.5rem, 5vw, 4rem) + 11px) 0 auto;
+    width: auto;
+    height: var(--t);
+    background:
+      linear-gradient(rgb(255 255 255 / 0.35), transparent 42%, rgb(30 48 0 / 0.42)),
+      repeating-linear-gradient(118deg, #dcff62 0 3px, #a9d413 5px 6px, #7fa800 7px 8px);
+  }
+  .stops > ol {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .stops li {
+    grid-template-rows: auto auto 1fr auto;
+    padding: 3.25rem 0 0;
+  }
+}
+.judge-reset {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+.judge-reset > .judge-do {
+  margin-top: 0;
+}
+.judge-reset > .judge-do > p {
+  width: 100%;
+}

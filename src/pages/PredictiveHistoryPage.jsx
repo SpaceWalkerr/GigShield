@@ -1,227 +1,227 @@
 import { useEffect, useMemo, useState } from "react";
-import LanguageToggle from "../components/LanguageToggle";
-import { useSiteLanguage } from "../utils/siteLanguage.jsx";
-import { selectLabel } from "../utils/i18n";
+import { Link } from "react-router-dom";
+import PageCover from "../components/shell/PageCover";
+import RainGauge from "../components/ui/RainGauge";
+import { TriggerIcon } from "../components/ui/icons";
+import { outcomeFor } from "../data/outcomeCopy";
+import { triggerCopy } from "../data/triggerCopy";
+import { useHydratedSession } from "../hooks/useHydratedSession";
+import { useT } from "../hooks/useT";
 import { formatCurrency } from "../utils/format";
 import { getPredictiveAssessments, hydratePredictiveAssessments } from "../utils/predictiveSafetyNet";
-import { AppPageShell, AppSurface } from "../components/ui/app-page-shell";
-import { useHydratedSession } from "../hooks/useHydratedSession";
+import { ago, onDate } from "../utils/when";
+import "./forecast/forecast.css";
 
-const factorOrder = ["weather", "outage", "traffic", "regional", "historical"];
+const signals = [
+  ["weather", ["Weather", "मौसम", "Weather"]],
+  ["outage", ["App trouble", "ऐप की दिक्कत", "App ki dikkat"]],
+  ["traffic", ["Traffic", "ट्रैफिक", "Traffic"]],
+  ["regional", ["City alerts", "शहर के अलर्ट", "City alerts"]],
+  ["historical", ["Past weeks", "पिछले हफ्ते", "Pichle hafte"]],
+];
+const sureness = {
+  Strong: ["Strong", "मज़बूत", "Strong"],
+  Normal: ["Fair", "ठीक", "Theek"],
+  Weak: ["Weak", "कमज़ोर", "Weak"],
+};
 
-function getFactorLabel(key, languageMode) {
-  if (key === "weather") return selectLabel(languageMode, "Weather", "मौसम");
-  if (key === "outage") return selectLabel(languageMode, "Outage", "आउटेज");
-  if (key === "traffic") return selectLabel(languageMode, "Traffic", "ट्रैफिक");
-  if (key === "regional") return selectLabel(languageMode, "Regional", "रीजनल");
-  return selectLabel(languageMode, "Historical", "इतिहास");
-}
-
-function PredictiveHistoryPage() {
-  const { languageMode, setLanguageMode } = useSiteLanguage();
+/** Every forecast as a rain gauge. When the water reaches the rope, money goes out early. */
+export default function PredictiveHistoryPage() {
+  const t = useT();
   const { session } = useHydratedSession();
   const [history, setHistory] = useState(() => getPredictiveAssessments({ limit: 100 }));
-  const [triggerFilter, setTriggerFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [searchValue, setSearchValue] = useState("");
-
-  const triggerOptions = useMemo(() => {
-    const set = new Set(history.map((item) => item.triggerId).filter(Boolean));
-    return ["all", ...Array.from(set)];
-  }, [history]);
-
-  const statusOptions = useMemo(() => {
-    const set = new Set(history.map((item) => item.status).filter(Boolean));
-    return ["all", ...Array.from(set)];
-  }, [history]);
-
-  const filtered = useMemo(() => {
-    const q = searchValue.trim().toLowerCase();
-    return history.filter((item) => {
-      if (triggerFilter !== "all" && item.triggerId !== triggerFilter) {
-        return false;
-      }
-
-      if (statusFilter !== "all" && item.status !== statusFilter) {
-        return false;
-      }
-
-      if (!q) {
-        return true;
-      }
-
-      return (
-        String(item.triggerLabel || "").toLowerCase().includes(q) ||
-        String(item.reason || "").toLowerCase().includes(q) ||
-        String(item.assessmentId || "").toLowerCase().includes(q)
-      );
-    });
-  }, [history, searchValue, statusFilter, triggerFilter]);
+  const [cause, setCause] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
+  const [picked, setPicked] = useState("");
 
   useEffect(() => {
     let alive = true;
-
-    const syncHistory = async () => {
-      const hydrated = await hydratePredictiveAssessments({
-        workerId: session?.workerId,
-        limit: 100,
-      });
-
-      if (!alive) {
-        return;
-      }
-
-      setHistory(hydrated);
-    };
-
-    syncHistory();
-
+    hydratePredictiveAssessments({ workerId: session?.workerId, limit: 100 }).then((items) => {
+      if (alive) setHistory(items);
+    });
     return () => {
       alive = false;
     };
   }, [session?.workerId]);
 
+  const causes = useMemo(() => [...new Set(history.map((item) => item.triggerId).filter(Boolean))], [history]);
+  const nameOf = (item) => (triggerCopy[item.triggerId] ? t(...triggerCopy[item.triggerId].name) : item.triggerLabel || item.triggerId);
+
+  const words = search.trim().toLowerCase();
+  const shown = history.filter((item) => {
+    if (cause !== "all" && item.triggerId !== cause) return false;
+    if (status !== "all" && item.status !== status) return false;
+    if (!words) return true;
+    const story = outcomeFor(item.status);
+    return [nameOf(item), item.triggerLabel, item.reason, item.assessmentId, t(...story.title)].some((text) => String(text || "").toLowerCase().includes(words));
+  });
+  const open = shown.find((item) => item.assessmentId === picked) || shown[0];
+  const story = open ? outcomeFor(open.status) : null;
+  const early = history.filter((item) => item.status === "predictive-approved").length;
+
   return (
-    <AppPageShell
-      badge="Predictive"
-      backTo="/dashboard"
-      backLabel={selectLabel(languageMode, "Dashboard", "डैशबोर्ड")}
-      actions={<LanguageToggle languageMode={languageMode} setLanguageMode={setLanguageMode} />}
-    >
-      <div className="w-full px-0 py-4">
-        <header className="mb-10">
-          <p className="mb-2 text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500">{selectLabel(languageMode, "Predictive Safety Net", "प्रीडिक्टिव सेफ्टी नेट")}</p>
-          <h1 className="mb-6 text-4xl font-black leading-none tracking-tighter text-white sm:text-5xl">
-            {selectLabel(languageMode, "Forecast assessment history", "फोरकास्ट असेसमेंट हिस्ट्री")}
-          </h1>
-        </header>
-
-        <AppSurface className="mb-10 p-6">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="flex flex-col gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, "Trigger", "ट्रिगर")}</span>
-              <select
-                value={triggerFilter}
-                onChange={(event) => setTriggerFilter(event.target.value)}
-                className="w-full appearance-none rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-bold text-white focus:border-white/30 focus:outline-none"
-              >
-                {triggerOptions.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, "Status", "स्थिति")}</span>
-              <select
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-                className="w-full appearance-none rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-bold text-white focus:border-white/30 focus:outline-none"
-              >
-                {statusOptions.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-2 lg:col-span-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">{selectLabel(languageMode, "Search", "खोज")}</span>
-              <input
-                type="text"
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
-                placeholder={selectLabel(languageMode, "Search by trigger or reason", "ट्रिगर या कारण से खोजें")}
-                className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-bold text-white placeholder:text-zinc-500 focus:border-white/30 focus:outline-none"
-              />
-            </label>
-          </div>
-        </AppSurface>
-
-        <section className="space-y-4">
-          {filtered.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] p-12 text-center">
-              <p className="text-sm font-bold italic text-zinc-500">
-                {selectLabel(languageMode, "No predictive records found.", "कोई प्रीडिक्टिव रिकॉर्ड नहीं मिला।")}
-              </p>
-            </div>
-          ) : (
-            filtered.map((item) => (
-              <AppSurface key={item.assessmentId} className="p-6 transition-all hover:border-white/20">
-                <div className="flex flex-wrap items-center justify-between gap-6 mb-4">
-                  <div>
-                    <p className="text-sm font-black uppercase tracking-wide text-white">{item.triggerLabel || item.triggerId}</p>
-                    <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-zinc-500">{new Date(item.createdAt).toLocaleString()}</p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-zinc-200">
-                      {item.status}
-                    </span>
-                    <span className="rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-cyan-200">
-                      {item.probabilityAdjustedPct}%
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-6 border-t border-white/10 pt-4 md:grid-cols-4">
-                  <div>
-                    <p className="mb-1 text-[9px] font-black uppercase tracking-widest text-zinc-500">Threshold</p>
-                    <p className="text-[11px] font-bold text-zinc-200">{item.thresholdPct}%</p>
-                  </div>
-                  <div>
-                    <p className="mb-1 text-[9px] font-black uppercase tracking-widest text-zinc-500">Expected</p>
-                    <p className="text-[11px] font-bold text-zinc-200">{formatCurrency(item.expectedPayout || 0)}</p>
-                  </div>
-                  <div>
-                    <p className="mb-1 text-[9px] font-black uppercase tracking-widest text-zinc-500">Advance</p>
-                    <p className="text-[11px] font-bold text-zinc-200">{formatCurrency(item.advanceAmount || 0)}</p>
-                  </div>
-                  <div>
-                    <p className="mb-1 text-[9px] font-black uppercase tracking-widest text-zinc-500">Confidence</p>
-                    <p className="text-[11px] font-bold text-zinc-200">{item.confidenceLabel}</p>
-                  </div>
-                </div>
-
-                {item.factors && (
-                  <div className="mt-5 border-t border-white/10 pt-4">
-                    <p className="mb-3 text-[9px] font-black uppercase tracking-widest text-zinc-500">
-                      {selectLabel(languageMode, "Signal Factors", "सिग्नल फैक्टर्स")}
-                    </p>
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                      {factorOrder.map((factorKey) => {
-                        const raw = Number(item.factors?.[factorKey] || 0);
-                        const pct = Math.max(0, Math.min(100, Math.round(raw * 100)));
-
-                        return (
-                          <div key={`${item.assessmentId}-${factorKey}`} className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                            <div className="flex items-center justify-between mb-1.5">
-                              <span className="text-[9px] font-black uppercase tracking-widest text-zinc-500">
-                                {getFactorLabel(factorKey, languageMode)}
-                              </span>
-                              <span className="text-[9px] font-black text-zinc-200">{pct}%</span>
-                            </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                              <div
-                                className="h-full rounded-full bg-white transition-all duration-700"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <p className="mt-4 text-xs font-medium text-zinc-300">{item.reason}</p>
-              </AppSurface>
-            ))
+    <main>
+      <PageCover>
+        <h1 className="t-1">{t("Is work about to stop?", "क्या काम रुकने वाला है?", "Kya kaam rukne wala hai?")}</h1>
+        <p className="lede">
+          {t(
+            "Each gauge is one forecast. When the water reaches the rope, part of the payout goes out early.",
+            "हर नली एक पूर्वानुमान है। पानी रस्सी तक पहुंचे, तो भुगतान का हिस्सा पहले भेजा जाता है।",
+            "Har gauge ek forecast hai. Paani rassi tak pahunche, toh payout ka hissa pehle bheja jaata hai.",
           )}
-        </section>
+        </p>
+      </PageCover>
+
+      <section className="gauges sky under-hem" aria-label={t("Forecasts", "पूर्वानुमान", "Forecasts")}>
+        <span className="rainfall" aria-hidden="true" />
+        {shown.length ? (
+          <ol className="gauge-shelf">
+            {shown.map((item) => (
+              <li key={item.assessmentId}>
+                <button type="button" aria-pressed={item === open} onClick={() => setPicked(item.assessmentId)}>
+                  <strong className="display num">{item.probabilityAdjustedPct}%</strong>
+                  <RainGauge level={item.probabilityAdjustedPct} line={item.thresholdPct} />
+                  <span className="gauge-name">
+                    <TriggerIcon id={item.triggerId} size={22} />
+                    {nameOf(item)}
+                  </span>
+                  <span className="gauge-when">{ago(item.createdAt, t)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="wrap gauge-none">
+            <RainGauge level={8} line={72} />
+            <div>
+              <h2 className="t-2">
+                {history.length ? t("Nothing matches", "कुछ नहीं मिला", "Kuch nahin mila") : t("No forecasts yet", "अभी कोई पूर्वानुमान नहीं", "Abhi koi forecast nahin")}
+              </h2>
+              {history.length ? (
+                <button
+                  type="button"
+                  className="btn btn-tarp"
+                  onClick={() => {
+                    setCause("all");
+                    setStatus("all");
+                    setSearch("");
+                  }}
+                >
+                  {t("Show all forecasts", "सभी पूर्वानुमान दिखाएं", "Saare forecasts dikhao")}
+                </button>
+              ) : (
+                <Link to="/dashboard#stoppage" className="btn btn-tarp">
+                  {t("Make a forecast", "पूर्वानुमान बनाएं", "Forecast banao")}
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <div className="wrap page-body forecast-body">
+        {open ? (
+          <section className="forecast-one" aria-live="polite">
+            <div>
+              <h2 className="t-1">{nameOf(open)}</h2>
+              <p className="level t-4" data-level={story.level}>
+                {t(...story.title)}
+              </p>
+              <p className="lede soft">{t(...story.text(open))}</p>
+              <dl className="pairs">
+                <div>
+                  <dt>{t("If it happens, you get", "ऐसा हुआ तो मिलेंगे", "Aisa hua toh milenge")}</dt>
+                  <dd>{formatCurrency(open.expectedPayout || 0)}</dd>
+                </div>
+                <div>
+                  <dt>{t("Sent early", "पहले भेजे", "Pehle bheje")}</dt>
+                  <dd>{formatCurrency(open.advanceAmount || 0)}</dd>
+                </div>
+                {sureness[open.confidenceLabel] ? (
+                  <div>
+                    <dt>{t("Signal", "सिग्नल", "Signal")}</dt>
+                    <dd>{t(...sureness[open.confidenceLabel])}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt>{t("Made", "बनाया", "Banaya")}</dt>
+                  <dd>{onDate(open.createdAt, t, true)}</dd>
+                </div>
+              </dl>
+            </div>
+
+            {open.factors && Object.keys(open.factors).length ? (
+              <div className="slab">
+                <h3 className="t-3">{t("What filled it", "यह कैसे भरा", "Yeh kaise bhara")}</h3>
+                <ul className="signals">
+                  {signals.map(([key, name]) => {
+                    const pct = Math.round(Math.min(1, Math.max(0, Number(open.factors[key] || 0))) * 100);
+                    return (
+                      <li key={key}>
+                        <span>{t(...name)}</span>
+                        <span className="num">{pct}%</span>
+                        <div className="meter" style={{ "--p": `${pct}%` }} />
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="small muted">
+                  {t(
+                    "Traffic and app readings are sample data in this demo.",
+                    "इस डेमो में ट्रैफिक और ऐप के आंकड़े नमूना हैं।",
+                    "Is demo mein traffic aur app readings sample data hain.",
+                  )}
+                </p>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {history.length ? (
+          <section className="forecast-find">
+            <h2 className="t-3">{t("Find a forecast", "पूर्वानुमान खोजें", "Forecast dhoondo")}</h2>
+            <div>
+              <label className="field">
+                <span>{t("What for", "किसलिए", "Kis liye")}</span>
+                <select className="input" value={cause} onChange={(event) => setCause(event.target.value)}>
+                  <option value="all">{t("Anything", "कुछ भी", "Kuch bhi")}</option>
+                  {causes.map((id) => (
+                    <option key={id} value={id}>
+                      {triggerCopy[id] ? t(...triggerCopy[id].name) : id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>{t("Result", "नतीजा", "Result")}</span>
+                <select className="input" value={status} onChange={(event) => setStatus(event.target.value)}>
+                  <option value="all">{t("Any result", "कोई भी", "Koi bhi")}</option>
+                  <option value="predictive-approved">{t("Reached the rope", "रस्सी तक पहुंचा", "Rassi tak pahuncha")}</option>
+                  <option value="predictive-pending">{t("Stayed below", "नीचे रहा", "Neeche raha")}</option>
+                </select>
+              </label>
+              <label className="field">
+                <span>{t("Search", "खोजें", "Search")}</span>
+                <input
+                  type="search"
+                  className="input"
+                  value={search}
+                  placeholder={t("Rain, outage, limit…", "बारिश, ऐप, सीमा…", "Baarish, app, limit…")}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
+            </div>
+            <p className="soft" role="status">
+              {t(
+                `Showing ${shown.length} of ${history.length}. ${early} reached the rope.`,
+                `${history.length} में से ${shown.length} दिख रहे हैं। ${early} रस्सी तक पहुंचे।`,
+                `${history.length} mein se ${shown.length} dikh rahe hain. ${early} rassi tak pahunche.`,
+              )}
+            </p>
+          </section>
+        ) : null}
       </div>
-    </AppPageShell>
+    </main>
   );
 }
-
-export default PredictiveHistoryPage;
-

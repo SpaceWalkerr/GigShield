@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import { getPredictiveAssessments } from "./predictiveSafetyNet";
 
 const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
-const fallbackCities = ["Bengaluru", "Delhi", "Mumbai", "Hyderabad", "Pune", "Chennai", "Kolkata", "Ahmedabad"];
+const sampleCities = ["Bengaluru", "New Delhi", "Mumbai", "Hyderabad", "Pune", "Chennai", "Kolkata", "Ahmedabad"];
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -40,37 +40,43 @@ function aggregateRows(rows) {
         disruptionScore,
         payoutActivity,
         trustPulse,
-        activeRiders: 80 + item.disruptionCount * 3,
+        reports: item.disruptionCount,
       };
     })
     .sort((a, b) => b.trustPulse - a.trustPulse);
 }
 
-function buildFallbackRows() {
-  const local = getPredictiveAssessments({ limit: 150 });
-  if (local.length > 0) {
-    return aggregateRows(local.map((item) => ({
+/** Made-up numbers for a demo without a server. The page says so. */
+const sampleRows = sampleCities.map((city, index) => ({
+  city,
+  disruptionScore: 35 + index * 6,
+  payoutActivity: 30 + index * 5,
+  trustPulse: 40 + index * 5,
+  reports: 90 + index * 37,
+}));
+
+/** The sample, with this rider's own forecasts swapped in for their city. */
+function buildSample() {
+  const own = aggregateRows(
+    getPredictiveAssessments({ limit: 150 }).map((item) => ({
       city: item.city,
       status: item.status,
       probability_adjusted: item.probabilityAdjusted,
       payload: item,
-    })));
-  }
-
-  return fallbackCities.map((city, index) => ({
-    city,
-    disruptionScore: 35 + index * 6,
-    payoutActivity: 30 + index * 5,
-    trustPulse: 40 + index * 5,
-    activeRiders: 90 + index * 37,
-  }));
+    })),
+  )
+    .filter((row) => row.city && row.city !== "Unknown")
+    .map((row) => ({ ...row, own: true }));
+  const taken = new Set(own.map((row) => row.city));
+  return { source: "sample", rows: [...own, ...sampleRows.filter((row) => !taken.has(row.city))] };
 }
 
-export async function getCommunityHeatmapRows(options = {}) {
+/** { source: "live" | "sample", rows } with one row per city. */
+export async function getCommunityHeatmap(options = {}) {
   const { limit = 500 } = options;
 
   if (!backendEnabled) {
-    return buildFallbackRows();
+    return buildSample();
   }
 
   try {
@@ -81,12 +87,11 @@ export async function getCommunityHeatmapRows(options = {}) {
       .limit(limit);
 
     if (error || !Array.isArray(data) || data.length === 0) {
-      return buildFallbackRows();
+      return buildSample();
     }
 
-    return aggregateRows(data);
+    return { source: "live", rows: aggregateRows(data) };
   } catch {
-    return buildFallbackRows();
+    return buildSample();
   }
 }
-

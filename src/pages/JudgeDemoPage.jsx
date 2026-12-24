@@ -1,183 +1,215 @@
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Compass, Radar, CloudRain, Wallet, ShieldCheck } from "lucide-react";
-import {
-  MarketingPageShell,
-  MarketingSection,
-  SurfaceCard,
-} from "@/components/ui/marketing-page-shell";
-import { selectLabel } from "../utils/i18n";
-import { useSiteLanguage } from "../utils/siteLanguage.jsx";
-import { saveSession } from "../utils/session";
-import userProfile from "../data/userProfile.json";
-import planDetails from "../data/planDetails.json";
-import { calculateWeeklyPremium } from "../utils/pricing";
+import EyeletRing from "../components/selfie/EyeletRing";
+import PageCover from "../components/shell/PageCover";
+import { useT } from "../hooks/useT";
+import { resetDemo } from "../utils/demo";
+import "../components/selfie/selfie.css";
+import "./judge/judge.css";
 
-const demoSteps = [
+const wholeRun = 60;
+
+const stops = [
   {
-    step: "01",
-    title: "Start with the rider problem",
-    detail:
-      "Explain that delivery workers can lose weekly income when rain, AQI, or platform outages cut active earning hours.",
+    from: 0,
     to: "/product",
-    cta: "Open product overview",
-    icon: Compass,
+    title: ["The problem", "समस्या", "Problem"],
+    say: [
+      "When it pours, a delivery rider's day stops, and so does the money. GigShield pays for those lost hours.",
+      "तेज़ बारिश में डिलीवरी राइडर का दिन रुक जाता है, और कमाई भी। GigShield उन खोए घंटों का पैसा देता है।",
+      "Tez baarish mein delivery rider ka din ruk jaata hai, aur kamai bhi. GigShield un khoye ghanton ka paisa deta hai.",
+    ],
+    open: ["Open How it works", "कैसे काम करता है खोलें", "Kaise kaam karta hai kholo"],
   },
   {
-    step: "02",
-    title: "Show the standout feature",
-    detail:
-      "Open Income Radar to show how GigShield predicts safer earning zones and helps workers avoid loss before disruption fully hits.",
+    from: 10,
     to: "/income-radar",
-    cta: "Open Income Radar",
-    icon: Radar,
+    title: ["Dodge it", "पहले बचो", "Pehle bacho"],
+    say: [
+      "First we help them avoid it. Income Radar shows where to start and when to leave, before the money drops.",
+      "पहले हम बचने में मदद करते हैं। इनकम रडार बताता है कहां से शुरू करें और कब निकलें, कमाई घटने से पहले।",
+      "Pehle hum bachne mein madad karte hain. Income Radar batata hai kahan se shuru karein aur kab niklein, kamai ghatne se pehle.",
+    ],
+    open: ["Open Income Radar", "इनकम रडार खोलें", "Income Radar kholo"],
   },
   {
-    step: "03",
-    title: "Trigger the disruption story",
-    detail:
-      "Move into the live demo and simulate a weather, AQI, or outage event to show parametric automation in action.",
-    to: "/dashboard",
-    cta: "Open live dashboard",
-    icon: CloudRain,
+    from: 24,
+    to: "/dashboard#stoppage",
+    title: ["Work stops", "काम रुका", "Kaam ruka"],
+    say: [
+      "Now it rains. There's no claim form. The rule is met, so the payout starts by itself.",
+      "अब बारिश हुई। कोई क्लेम फ़ॉर्म नहीं। नियम पूरा हुआ, तो भुगतान खुद शुरू होता है।",
+      "Ab baarish hui. Koi claim form nahin. Rule poora hua, toh payout khud shuru hota hai.",
+    ],
+    open: ["Start a stoppage", "रुकावट शुरू करें", "Rukawat shuru karo"],
   },
   {
-    step: "04",
-    title: "Show automated payout",
-    detail:
-      "Walk through the payout flow to demonstrate that support can move without claim paperwork once rules and caps are satisfied.",
+    from: 40,
     to: "/payout",
-    cta: "Open payout flow",
-    icon: Wallet,
+    title: ["Money moves", "पैसा मिला", "Paisa mila"],
+    say: [
+      "One hand sign shows a real person is there. Three seconds later the money goes out.",
+      "एक हाथ का इशारा दिखाता है कि असली इंसान सामने है। तीन सेकंड बाद पैसा निकल जाता है।",
+      "Ek hand sign dikhata hai ki asli insaan saamne hai. Teen second baad paisa nikal jaata hai.",
+    ],
+    open: ["Open the payout", "भुगतान खोलें", "Payout kholo"],
   },
   {
-    step: "05",
-    title: "Close with trust and controls",
-    detail:
-      "Show fraud validation, payout integrity, and admin visibility so judges see this is not just flashy, but operationally credible.",
+    from: 51,
     to: "/admin-ops",
-    cta: "Open admin view",
-    icon: ShieldCheck,
+    title: ["Why it holds", "भरोसा क्यों", "Bharosa kyun"],
+    say: [
+      "Fixed amounts, daily limits and a full trail. Operations can see and undo every decision.",
+      "तय रकम, रोज़ की सीमा और पूरा हिसाब। ऑपरेशन्स हर फैसला देख और बदल सकता है।",
+      "Tay rakam, roz ki limit aur poora hisaab. Operations har faisla dekh aur badal sakta hai.",
+    ],
+    open: ["Open Operations", "ऑपरेशन्स खोलें", "Operations kholo"],
   },
 ];
+
+/** A pitch you can practise: five stops, one line each, a rope that winds round once a minute. */
 export default function JudgeDemoPage({ setSession }) {
+  const t = useT();
   const navigate = useNavigate();
-  const { languageMode } = useSiteLanguage();
+  const ring = useRef(null);
+  const [running, setRunning] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const passed = useRef(0);
 
-  const handleLiveDemoAccess = (e, path) => {
-    e.preventDefault();
-    // Automatically create a demo session for judges to bypass the login wall
-    const selectedPlan = planDetails[0];
-    const premiumData = calculateWeeklyPremium({
-      basePremium: selectedPlan.weeklyPremium,
-      platformCount: 2,
-      riskLevel: "Medium",
-    });
-
-    const demoSession = {
-      isAuthenticated: true,
-      mode: "demo",
-      name: userProfile.name,
-      email: "demo@gigshield.app",
-      city: userProfile.city,
-      workerId: "demo-worker",
-      platforms: ["Zomato", "Swiggy"],
-      selectedPlanId: selectedPlan.id,
-      riskLevel: "Medium",
-      calculatedWeeklyPremium: premiumData.adjustedPremium,
-      premiumBreakdown: premiumData,
-      premiumHistory: [],
-      signedInAt: new Date().toISOString(),
+  useEffect(() => {
+    if (!running) return undefined;
+    const startedAt = performance.now() - passed.current * 1000;
+    let frame = 0;
+    const tick = (now) => {
+      // the first frame can be stamped a hair before we started
+      passed.current = Math.min(wholeRun, Math.max(0, (now - startedAt) / 1000));
+      ring.current?.style.setProperty("--held", passed.current / wholeRun);
+      setSeconds(Math.floor(passed.current));
+      if (passed.current >= wholeRun) {
+        setRunning(false);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
     };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [running]);
 
-    saveSession(demoSession);
-    if (setSession) setSession(demoSession);
-
-    navigate(path || "/dashboard");
+  const restart = () => {
+    passed.current = 0;
+    setSeconds(0);
+    ring.current?.style.setProperty("--held", 0);
+    setRunning(true);
   };
 
+  const started = running || seconds > 0;
+  const done = seconds >= wholeRun;
+  const now = stops.filter((stop) => seconds >= stop.from).length - 1;
+  const ends = (index) => stops[index + 1]?.from ?? wholeRun;
+
   return (
-    <MarketingPageShell
-      eyebrow={selectLabel(languageMode, "Judge Demo Mode", "जज डेमो मोड")}
-      title={selectLabel(languageMode, "A guided 60-second story", "60-सेकंड गाइडेड स्टोरी")}
-      highlight={selectLabel(languageMode, "for GigShield.", "GigShield के लिए।")}
-      description={selectLabel(
-        languageMode,
-        "This page is the fastest way to present GigShield clearly. It gives judges a simple sequence: rider risk, predictive guidance, trigger automation, payout proof, and fraud-aware operations.",
-        "यह पेज GigShield को जल्दी और स्पष्ट रूप से दिखाने का सबसे अच्छा तरीका है। इसमें जज के लिए सरल क्रम है: राइडर जोखिम, प्रिडिक्टिव गाइडेंस, ट्रिगर ऑटोमेशन, भुगतान प्रमाण और फ्रॉड-अवेयर ऑपरेशंस।",
-      )}
-      primaryAction={{ to: "/income-radar", label: selectLabel(languageMode, "Start With Income Radar", "इनकम रडार से शुरू करें") }}
-      secondaryAction={{ 
-        onClick: (e) => handleLiveDemoAccess(e, "/dashboard"),
-        label: selectLabel(languageMode, "Jump To Live Demo", "लाइव डेमो खोलें") 
-      }}
-      stats={[
-        { label: "Narrative", value: "5 steps", detail: "A tight flow for demo day instead of random page hopping." },
-        { label: "Standout", value: "Income Radar", detail: "Lead with the strongest differentiator first." },
-        { label: "Automation", value: "Parametric", detail: "Triggers and payouts show the core insurance logic." },
-        { label: "Trust", value: "Fraud-aware", detail: "Close with verification and admin control." },
-      ]}
-    >
-      <MarketingSection title={selectLabel(languageMode, "The recommended demo sequence", "सुझाया गया डेमो सीक्वेंस")} caption="Walkthrough">
-        <div className="grid gap-4 lg:grid-cols-5">
-          {demoSteps.map((item) => {
-            const Icon = item.icon;
-            return (
-              <SurfaceCard key={item.step} className="flex flex-col">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500">
-                    Step {item.step}
-                  </span>
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-white/8 text-cyan-300">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                </div>
-                <h3 className="mt-5 text-lg font-bold text-white">{item.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-zinc-300">{item.detail}</p>
-                <button
-                  onClick={(e) => handleLiveDemoAccess(e, item.to)}
-                  className="mt-5 inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-[11px] font-black uppercase tracking-[0.18em] text-white transition hover:bg-white/[0.08]"
-                >
-                  {item.cta}
+    <main>
+      <PageCover className="judge-cover">
+        <div className="judge-top">
+          <div>
+            <h1 className="t-1">{t("GigShield in 60 seconds", "60 सेकंड में GigShield", "60 second mein GigShield")}</h1>
+            {started && !done ? (
+              <div className="judge-say" aria-live="polite">
+                <h2 className="t-3">{t(...stops[now].title)}</h2>
+                <p>{t(...stops[now].say)}</p>
+              </div>
+            ) : (
+              <p className="lede">
+                {done
+                  ? t("That's the minute. Go again, or open the first stop.", "एक मिनट पूरा हुआ। फिर से करें, या पहला पड़ाव खोलें।", "Ek minute poora hua. Phir se karo, ya pehla stop kholo.")
+                  : t("Five stops and one line to say at each. Press start to practise.", "पांच पड़ाव, हर एक पर एक लाइन। अभ्यास के लिए शुरू दबाएं।", "Paanch stops, har ek par ek line. Practice ke liye start dabao.")}
+              </p>
+            )}
+            <div className="judge-do">
+              {done || !started ? (
+                <button type="button" className="btn btn-rope btn-lg" onClick={restart}>
+                  {done ? t("Go again", "फिर से", "Phir se") : t("Start the minute", "मिनट शुरू करें", "Minute shuru karo")}
                 </button>
-              </SurfaceCard>
-            );
-          })}
+              ) : (
+                <>
+                  <button type="button" className="btn btn-rope btn-lg" onClick={() => setRunning((current) => !current)}>
+                    {running ? t("Pause", "रोकें", "Roko") : t("Carry on", "आगे बढ़ें", "Aage badho")}
+                  </button>
+                  <button type="button" className="link" onClick={restart}>
+                    {t("Start over", "शुरू से", "Shuru se")}
+                  </button>
+                </>
+              )}
+              {started && !done ? null : (
+                <Link to={stops[0].to} className="link">
+                  {t("Open the first stop", "पहला पड़ाव खोलें", "Pehla stop kholo")}
+                </Link>
+              )}
+            </div>
+          </div>
+          <EyeletRing ref={ring}>
+            <p className="judge-clock">
+              <strong className="display num">{done ? wholeRun : seconds}</strong>
+              {t("seconds", "सेकंड", "second")}
+            </p>
+          </EyeletRing>
         </div>
-      </MarketingSection>
+      </PageCover>
 
-      <MarketingSection title={selectLabel(languageMode, "What to say while presenting", "प्रेजेंट करते समय क्या कहना है")} caption="Script assist">
-        <div className="grid gap-4 lg:grid-cols-3">
-          <SurfaceCard>
-            <h3 className="text-lg font-bold text-white">Opening</h3>
-            <p className="mt-3 text-sm leading-7 text-zinc-300">
-              GigShield protects delivery workers from external disruption-driven income loss using weekly-priced parametric protection.
-            </p>
-          </SurfaceCard>
-          <SurfaceCard>
-            <h3 className="text-lg font-bold text-white">Differentiator</h3>
-            <p className="mt-3 text-sm leading-7 text-zinc-300">
-              Our strongest feature is Income Radar. It does not only pay after loss. It helps riders move before income falls.
-            </p>
-          </SurfaceCard>
-          <SurfaceCard>
-            <h3 className="text-lg font-bold text-white">Close</h3>
-            <p className="mt-3 text-sm leading-7 text-zinc-300">
-              The product stays credible because triggers, payouts, fraud checks, and admin visibility all work together in one system.
-            </p>
-          </SurfaceCard>
-        </div>
-      </MarketingSection>
+      <section className="stops">
+        <span className="stops-rope" aria-hidden="true" />
+        <ol className="wrap">
+          {stops.map((stop, index) => (
+            <li key={stop.to} data-now={(started && !done && index === now) || undefined}>
+              <span className="knot" data-on={started && seconds >= stop.from} aria-hidden="true" />
+              <p className="num stops-time">
+                {stop.from} – {ends(index)} {t("sec", "सेकंड", "sec")}
+              </p>
+              <h2 className="t-3">{t(...stop.title)}</h2>
+              <p className="soft">{t(...stop.say)}</p>
+              <Link to={stop.to} className="btn btn-tarp btn-sm">
+                {t(...stop.open)}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <MarketingSection title={selectLabel(languageMode, "Best route for judges", "जज के लिए सबसे अच्छा रूट")} caption="Recommended clicks">
-        <div className="rounded-[1.75rem] border border-cyan-300/20 bg-cyan-300/10 p-6 backdrop-blur-xl">
-          <p className="text-sm leading-8 text-cyan-50/95">
-            <span className="font-black text-white">Recommended order:</span>{" "}
-            Income Radar page, then the dashboard, then payout flow, then admin view.
-            That sequence makes GigShield feel predictive, automated, and trustworthy in under a minute.
-          </p>
-        </div>
-      </MarketingSection>
-    </MarketingPageShell>
+      <section className="wrap judge-reset">
+        <h2 className="t-2">{t("Before you go on stage", "मंच पर जाने से पहले", "Stage par jaane se pehle")}</h2>
+        <p className="lede soft">
+          {t(
+            "Practice runs leave payouts behind, and the same stoppage can't be started again for two minutes. Reset to begin clean with the demo rider.",
+            "अभ्यास के भुगतान बचे रहते हैं, और वही रुकावट दो मिनट तक फिर शुरू नहीं होती। साफ शुरुआत के लिए रीसेट करें।",
+            "Practice ke payouts bache rehte hain, aur wahi rukawat do minute tak phir shuru nahin hoti. Saaf shuruaat ke liye reset karo.",
+          )}
+        </p>
+        {asking ? (
+          <div className="judge-do" role="alert">
+            <p>
+              <strong>{t("This clears the rider, payouts, forecasts and messages on this device.", "इस डिवाइस से राइडर, भुगतान, पूर्वानुमान और संदेश हट जाएंगे।", "Is device se rider, payouts, forecasts aur messages hat jayenge.")}</strong>
+            </p>
+            <button
+              type="button"
+              className="btn btn-stop"
+              onClick={() => {
+                setSession?.(resetDemo());
+                navigate("/dashboard");
+              }}
+            >
+              {t("Clear and start clean", "हटाएं और नया शुरू करें", "Hatao aur naya shuru karo")}
+            </button>
+            <button type="button" className="link" onClick={() => setAsking(false)}>
+              {t("Keep everything", "सब रहने दें", "Sab rehne do")}
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn btn-line" onClick={() => setAsking(true)}>
+            {t("Reset the demo", "डेमो रीसेट करें", "Demo reset karo")}
+          </button>
+        )}
+      </section>
+    </main>
   );
 }
-

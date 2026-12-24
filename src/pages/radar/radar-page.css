@@ -1,0 +1,23 @@
+.radar-cover {
+  padding-bottom: calc(36px + 1.5rem);
+  z-index: 4;
+}
+.radar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+}
+.radar-top .seg {
+  width: min(100%, 26rem);
+}
+.radar-note {
+  padding-block: 1rem 0;
+}
+.radar-tomorrow {
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem);
+}
+.radar-tomorrow > .rows {
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}

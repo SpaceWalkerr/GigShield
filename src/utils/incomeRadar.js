@@ -88,7 +88,11 @@ export function buildIncomeRadar({
     .sort((a, b) => b.incomeSafetyScore - a.incomeSafetyScore);
 
   const safestZone = zones[0];
-  const highestRiskZone = [...zones].sort((a, b) => b.disruptionScore - a.disruptionScore)[0];
+  // A busy zone can score highest for both orders and trouble. Never tell a rider
+  // to start in the same zone we tell them to leave.
+  const highestRiskZone = zones
+    .filter((zone) => zone.id !== safestZone.id)
+    .sort((a, b) => b.disruptionScore - a.disruptionScore)[0];
 
   return {
     city,

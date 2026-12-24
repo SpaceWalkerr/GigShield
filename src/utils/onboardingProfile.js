@@ -40,8 +40,14 @@ const triggerWeight = {
   platform_outage: 6,
 };
 
+function toCityKey(city) {
+  const key = String(city || "").trim().toLowerCase();
+  // the app's own city list says "New Delhi", the weights say "delhi"
+  return key === "new delhi" ? "delhi" : key;
+}
+
 export function getPersonaRiskProfile(formData = {}) {
-  const cityKey = String(formData.city || "").trim().toLowerCase();
+  const cityKey = toCityKey(formData.city);
   const cityScore = cityRiskWeight[cityKey] ?? 8;
   const platformScore = formData.platform === "both" ? 10 : formData.platform ? 6 : 4;
   const workPatternScore = workPatternWeight[formData.workPattern] ?? 7;

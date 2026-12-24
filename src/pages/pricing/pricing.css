@@ -1,0 +1,235 @@
+.shift {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4rem);
+}
+.shift-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+}
+.shift-ask .lede {
+  font-weight: 700;
+  color: var(--tarp-deep);
+}
+.shift-day {
+  --day-h: clamp(10rem, 21vw, 15rem);
+  position: relative;
+}
+.shift-day .day-sky {
+  border-radius: 14px;
+}
+.shift-day .day-tarp {
+  bottom: 60%;
+}
+.shift-road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.75rem;
+  background: linear-gradient(#55656b, #26333a);
+}
+.shift-road > i {
+  position: absolute;
+  top: calc(50% - 5px);
+  height: 10px;
+  background: var(--rope);
+}
+.shift-rider {
+  position: absolute;
+  bottom: 1.25rem;
+  width: clamp(5.5rem, 12vw, 9rem);
+  transform: translateX(-34%);
+}
+/* two sliders share one road */
+.shift-day > input {
+  position: absolute;
+  /* half a thumb wider on each side, so the thumb's centre sits on the hour */
+  left: -1.125rem;
+  top: calc(var(--day-h) - 2.75rem);
+  width: calc(100% + 2.25rem);
+  height: 2.75rem;
+  margin: 0;
+  background: none;
+  appearance: none;
+  pointer-events: none;
+}
+.shift-day > input::-webkit-slider-runnable-track {
+  height: 2.75rem;
+  background: none;
+}
+.shift-day > input::-moz-range-track {
+  height: 2.75rem;
+  background: none;
+}
+.shift-day > input::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: 0.25rem;
+  border: 8px solid #eef3f3;
+  border-radius: 50%;
+  background: var(--tarp);
+  box-shadow: 0 2px 8px rgb(8 20 30 / 0.55);
+  cursor: ew-resize;
+}
+.shift-day > input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 8px solid #eef3f3;
+  border-radius: 50%;
+  background: var(--tarp);
+  box-shadow: 0 2px 8px rgb(8 20 30 / 0.55);
+  cursor: ew-resize;
+}
+.shift-day > input:focus-visible {
+  outline: none;
+}
+.shift-day > input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.shift-day > input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.shift-more {
+  display: grid;
+  gap: 1.25rem 3rem;
+  align-items: start;
+  margin-top: 0.5rem;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.25rem;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.stepper > output {
+  min-width: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-align: center;
+}
+.stepper > button {
+  background: var(--slab);
+}
+.stepper > button:disabled {
+  background: none;
+  color: var(--ink-3);
+}
+.shift-sum {
+  display: grid;
+  gap: 0.375rem;
+}
+.shift-sum > strong {
+  font-weight: 400;
+  text-wrap: balance;
+}
+@media (min-width: 64rem) {
+  .shift-more {
+    grid-template-columns: auto minmax(0, 20rem) minmax(0, 1fr);
+  }
+}
+
+/* three tarps on one rope: more hours, more cloth */
+.drops {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+.drops-rope {
+  position: absolute;
+  inset: 1.25rem -1rem auto;
+}
+.drops > ul {
+  display: grid;
+  gap: 2.75rem;
+  list-style: none;
+  margin-block: 0;
+  padding-block: 0;
+}
+.drop-tarp {
+  position: relative;
+  min-height: calc(var(--hours) * 0.4rem + 5rem);
+  padding: 2.75rem 1.5rem 2rem;
+  color: #fff;
+  isolation: isolate;
+}
+.drop-tarp::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem 0 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.1), transparent 22%, transparent 70%, rgb(4 26 66 / 0.3)),
+    linear-gradient(rgb(8 49 122 / 0.32), rgb(8 49 122 / 0.32)),
+    url("/cover/tarp.webp") 20% 0 / 46rem auto,
+    var(--tarp);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 17px) no-repeat,
+    radial-gradient(66px 18px at 50% 0, #000 98%, transparent) bottom / 130px 18px round no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 17px) no-repeat,
+    radial-gradient(66px 18px at 50% 0, #000 98%, transparent) bottom / 130px 18px round no-repeat;
+}
+.drop-tarp > .eyelet {
+  --s: 26px;
+  position: absolute;
+  top: 0.6875rem;
+  left: 1rem;
+}
+.drop-tarp > .eyelet + .eyelet {
+  left: auto;
+  right: 1rem;
+}
+.drop-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}
+.drop-price > strong {
+  font-size: clamp(3.25rem, 6.4vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1;
+}
+.drop-text {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1rem 0.25rem 0;
+}
+@media (min-width: 60rem) {
+  .drops > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+  .drop-tarp {
+    min-height: calc(var(--hours) * 1.15rem - 0.5rem);
+  }
+}
+
+.asks {
+  display: grid;
+  gap: 1.5rem 4rem;
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
+}
+.asks .fold > div {
+  max-width: 40rem;
+}
+.asks .t-4 {
+  font-family: var(--body);
+  font-weight: 600;
+}
+@media (min-width: 60rem) {
+  .asks {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  }
+}

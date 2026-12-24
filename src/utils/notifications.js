@@ -24,6 +24,7 @@ export function subscribeNotifications(callback) {
   return () => subscribers.delete(callback);
 }
 
+/** `quiet` keeps it in Messages without a pop-up, for news the page already shows. */
 export function pushNotification(notification) {
   const payload = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -33,6 +34,7 @@ export function pushNotification(notification) {
     message: notification?.message || "",
     createdAt: new Date().toISOString(),
     read: false,
+    quiet: Boolean(notification?.quiet),
   };
 
   const history = parseHistory(localStorage.getItem(notificationHistoryStorageKey));

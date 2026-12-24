@@ -4,6 +4,8 @@ import { supabase } from "../utils/supabase";
 import { hydrateSessionFromSupabase } from "../services/backend/sessionService";
 import planDetails from "../data/planDetails.json";
 import userProfile from "../data/userProfile.json";
+import { useT } from "../hooks/useT";
+import "./account/account.css";
 
 const validPlanIds = new Set(planDetails.map((p) => p.id));
 const adminEmailAllowlist = (import.meta.env.VITE_ADMIN_EMAILS || "")
@@ -24,6 +26,7 @@ const adminEmailAllowlist = (import.meta.env.VITE_ADMIN_EMAILS || "")
  * and onAuthStateChange triggering simultaneously on the same component.
  */
 export default function AuthCallbackPage() {
+  const t = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const handled = useRef(false); // guard — process the callback only once
@@ -84,13 +87,11 @@ export default function AuthCallbackPage() {
   }, [navigate, selectedPlanId]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#09090b]">
-      <div className="flex flex-col items-center gap-4">
-        <div className="h-10 w-10 rounded-full border-4 border-white/15 border-t-cyan-300 animate-spin" />
-        <p className="text-sm font-semibold tracking-wide text-zinc-400">
-          Signing you in…
-        </p>
-      </div>
-    </div>
+    <main className="page-loading">
+      <p className="account-wait" role="status">
+        <span className="waiting" aria-hidden="true" />
+        {t("Signing you in", "साइन इन हो रहा है", "Sign in ho raha hai")}
+      </p>
+    </main>
   );
 }

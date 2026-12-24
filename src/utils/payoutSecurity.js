@@ -1,17 +1,13 @@
+import { cityPlaces } from "../data/cityPlaces";
 import { payoutFailureReasonCodes } from "./payoutReceipt";
 
 const payoutAttemptLogStorageKey = "gigshieldPayoutAttemptLog";
 const fingerprintStorageKey = "gigshieldDeviceFingerprint";
 
-const cityCoordinates = {
-  Bengaluru: { lat: 12.9716, lon: 77.5946 },
-  Bangalore: { lat: 12.9716, lon: 77.5946 },
-  Mumbai: { lat: 19.076, lon: 72.8777 },
-  Delhi: { lat: 28.6139, lon: 77.209 },
-  Hyderabad: { lat: 17.385, lon: 78.4867 },
-  Chennai: { lat: 13.0827, lon: 80.2707 },
-  Pune: { lat: 18.5204, lon: 73.8567 },
-};
+// Every city a rider can pick, plus the short names older sessions used
+const cityCoordinates = Object.fromEntries(
+  Object.entries({ ...cityPlaces, Delhi: cityPlaces["New Delhi"], Bangalore: cityPlaces.Bengaluru }).map(([city, [lat, lon]]) => [city, { lat, lon }]),
+);
 
 function readAttemptLog() {
   const raw = localStorage.getItem(payoutAttemptLogStorageKey);

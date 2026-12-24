@@ -1,47 +1,28 @@
+import { useT } from "../hooks/useT";
 import { languageModes } from "../utils/i18n";
 
-function LanguageToggle({ languageMode, setLanguageMode }) {
+const options = [
+  { mode: languageModes.ENGLISH, label: "English", short: "EN", lang: "en" },
+  { mode: languageModes.HINDI, label: "हिन्दी", short: "हि", lang: "hi" },
+  { mode: languageModes.HINGLISH, label: "Hinglish", short: "Hin", lang: "hi-Latn" },
+];
+
+export default function LanguageToggle({ languageMode, setLanguageMode, fullWidth = false }) {
+  const t = useT();
   return (
-    <div className="flex items-center gap-1 rounded-full bg-gray-100/80 p-1 backdrop-blur-md border border-gray-200 shadow-sm">
-      <button
-        type="button"
-        onClick={() => setLanguageMode(languageModes.ENGLISH)}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold tracking-wider transition-all ${
-          languageMode === languageModes.ENGLISH
-            ? "bg-gray-900 text-white shadow-md"
-            : "text-gray-500 hover:text-gray-900"
-        }`}
-      >
-        <span className="opacity-70">A</span>
-        ENG
-      </button>
-      <button
-        type="button"
-        onClick={() => setLanguageMode(languageModes.HINDI)}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold tracking-wider transition-all ${
-          languageMode === languageModes.HINDI
-            ? "bg-gray-900 text-white shadow-md"
-            : "text-gray-500 hover:text-gray-900"
-        }`}
-      >
-        <span className="opacity-70 text-xs">अ</span>
-        HIN
-      </button>
-      <button
-        type="button"
-        onClick={() => setLanguageMode(languageModes.HINGLISH)}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold tracking-wider transition-all ${
-          languageMode === languageModes.HINGLISH
-            ? "bg-gray-900 text-white shadow-md"
-            : "text-gray-500 hover:text-gray-900"
-        }`}
-      >
-        <span className="opacity-70">Aअ</span>
-        HING
-      </button>
+    <div role="group" aria-label={t("Language", "भाषा", "Bhasha")} className={fullWidth ? "lang lang-wide" : "lang"}>
+      {options.map(({ mode, label, short, lang }) => (
+        <button key={mode} type="button" lang={lang} aria-pressed={languageMode === mode} onClick={() => setLanguageMode(mode)}>
+          {fullWidth ? (
+            label
+          ) : (
+            <>
+              <span aria-hidden="true">{short}</span>
+              <span className="sr-only">{label}</span>
+            </>
+          )}
+        </button>
+      ))}
     </div>
   );
 }
-
-export default LanguageToggle;
-

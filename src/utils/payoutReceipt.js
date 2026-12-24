@@ -255,138 +255,73 @@ export function downloadReceiptJson(receipt) {
   URL.revokeObjectURL(link.href);
 }
 
-export async function downloadReceiptPdf(receipt) {
+function escapeHtml(value) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, (character) => entities[character]);
+}
+
+function printDate(value) {
+  const date = new Date(value || "");
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+/** Opens a printable receipt. Returns false when the browser blocks the window. */
+export function downloadReceiptPdf(receipt) {
   if (!receipt) {
-    return;
+    return false;
   }
 
-  const popup = window.open("", "_blank", "width=900,height=700");
+  const popup = window.open("", "_blank", "width=760,height=900");
   if (!popup) {
-    return;
+    return false;
   }
 
   const rows = [
-    ["Payout ID", receipt.payoutId || "N/A"],
-    ["Lifecycle Status", receipt.lifecycleStatus || "N/A"],
-    ["Amount", String(receipt.payoutAmount ?? 0)],
-    ["Trigger", receipt.triggerLabel || receipt.triggerId || "N/A"],
-    ["Plan", receipt.planName || receipt.planId || "N/A"],
-    ["Created At", receipt.createdAt || "N/A"],
-    ["Updated At", receipt.lifecycleUpdatedAt || "N/A"],
-    ["Received At", receipt.receivedAt || "N/A"],
-    ["Reason", receipt.reason || "N/A"],
-    ["Failure Reason", receipt.failureReason || "N/A"],
-  ];
-
-  const escapedRows = rows
-    .map(
-      ([label, value]) => `
-        <tr>
-          <td>${String(label)}</td>
-          <td>${String(value)}</td>
-        </tr>`,
-    )
+    ["What for", receipt.triggerLabel || receipt.triggerId],
+    ["Plan", receipt.planName || receipt.planId],
+    ["Status", receipt.lifecycleStatus],
+    ["Started", printDate(receipt.createdAt)],
+    ["Paid", printDate(receipt.receivedAt)],
+    ["Note", receipt.failureReason || receipt.reason],
+    ["Payout ID", receipt.payoutId],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`)
     .join("");
+  const amount = new Intl.NumberFormat("en-IN").format(receipt.payoutAmount ?? 0);
 
-  popup.document.write(`
-    <!doctype html>
-    <html>
-      <head>
-        <title>GigShield Receipt ${receipt.payoutId || ""}</title>
-        <style>
-          body {
-            margin: 0;
-            padding: 32px;
-            background: #0f1116;
-            color: #f5f5f5;
-            font-family: "Segoe UI", Arial, sans-serif;
-          }
-          .sheet {
-            max-width: 760px;
-            margin: 0 auto;
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 24px;
-            background: #151821;
-            padding: 28px;
-          }
-          .eyebrow {
-            color: #7dd3fc;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.28em;
-            text-transform: uppercase;
-          }
-          h1 {
-            margin: 14px 0 6px;
-            font-size: 34px;
-            line-height: 1;
-          }
-          p {
-            color: #cbd5e1;
-            line-height: 1.7;
-          }
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 24px;
-          }
-          td {
-            padding: 14px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            vertical-align: top;
-          }
-          td:first-child {
-            width: 220px;
-            color: #94a3b8;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.18em;
-          }
-          td:last-child {
-            color: #f8fafc;
-            font-weight: 600;
-          }
-          .print-note {
-            margin-top: 22px;
-            color: #94a3b8;
-            font-size: 12px;
-          }
-          @media print {
-            body {
-              background: white;
-              color: black;
-              padding: 0;
-            }
-            .sheet {
-              border: none;
-              border-radius: 0;
-              background: white;
-              color: black;
-              box-shadow: none;
-            }
-            p, td:last-child { color: #111827; }
-            td:first-child, .print-note { color: #475569; }
-          }
-        </style>
-      </head>
-      <body>
-        <section class="sheet">
-          <div class="eyebrow">GigShield Payout Receipt</div>
-          <h1>${receipt.payoutId || "Latest receipt"}</h1>
-          <p>Use your browser's print dialog to save this receipt as a PDF.</p>
-          <table>
-            <tbody>
-              ${escapedRows}
-            </tbody>
-          </table>
-          <div class="print-note">GigShield parametric income protection record</div>
-        </section>
-      </body>
-    </html>
-  `);
+  popup.document.write(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GigShield receipt ${escapeHtml(receipt.payoutId || "")}</title>
+    <style>
+      body { margin: 0; padding: 32px 20px; background: #e5eaea; color: #15201f; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 560px; margin: 0 auto; background: #fff; }
+      header { padding: 28px 32px 30px; background: #0f5fd1; color: #fff; border-top: 7px solid #c4f130; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      header p { margin: 0; font-weight: 700; }
+      h1 { margin: 6px 0 0; font-size: 56px; line-height: 1; }
+      table { width: 100%; border-collapse: collapse; }
+      section { padding: 14px 32px 28px; }
+      th, td { padding: 12px 0; border-bottom: 1px solid #c5cfd0; vertical-align: top; }
+      th { width: 34%; color: #3a484b; font-weight: 400; text-align: left; }
+      td { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+      footer { padding-top: 18px; color: #526165; font-size: 14px; }
+      @media print { body { padding: 0; background: none; } main { max-width: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><p>GigShield</p><h1>₹${amount}</h1></header>
+      <section>
+        <table><tbody>${rows}</tbody></table>
+        <footer>GigShield covers lost delivery income only. This is a demo receipt. No real money moved.</footer>
+      </section>
+    </main>
+  </body>
+</html>`);
   popup.document.close();
   popup.focus();
   popup.print();
+  return true;
 }
-

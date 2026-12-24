@@ -1,0 +1,66 @@
+/*
+ * Under cover.
+ *
+ * Everything on this site is one of four materials:
+ *   sky     the monsoon outside. Greys. Loss lives here.
+ *   tarp    the blue taadpatri. Cover lives here.
+ *   rope    the green nylon cord. Money and the next action, nothing else.
+ *   ground  wet concrete. Where the app's content sits.
+ */
+:root {
+  --ink: #15201f;
+  --ink-2: #3a484b;
+  --ink-3: #526165;
+
+  --sky-1: #d7dede;
+  --sky-2: #b7c2c3;
+  --sky-3: #8b9a9e;
+  --sky-4: #55656b;
+  --sky-5: #2c393e;
+
+  --ground: #e5eaea;
+  --slab: #f4f7f7;
+  --line: #c5cfd0;
+  --line-2: #a7b4b7;
+
+  --tarp: #0f5fd1;
+  --tarp-deep: #0a3f94;
+  --tarp-night: #072b67;
+  --tarp-lit: #2b80ea;
+
+  --shade-1: #e3eefd;
+  --shade-2: #cbdffb;
+  --shade-3: #a9cbf8;
+
+  --rope: #c4f130;
+  --rope-hot: #d3fb4c;
+  --rope-deep: #5d7f00;
+  --rope-ink: #1a2700;
+
+  --go: #14713f;
+  --watch: #8a5b00;
+  --warn: #b04a05;
+  --stop: #b5231a;
+  --go-fill: #2fa364;
+  --watch-fill: #f2c200;
+  --warn-fill: #ef7a10;
+  --stop-fill: #d3352a;
+
+  --display: "Bakbak One", "Arial Black", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  --body: "Mukta", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
+
+  --gutter: clamp(1.125rem, 4vw, 3.5rem);
+  --page: 78rem;
+  --nav-h: 4rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pull: cubic-bezier(0.3, 0.9, 0.25, 1);
+  --ease-both: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --z-nav: 60;
+  --z-tabbar: 55;
+  --z-wipe: 70;
+  --z-chat: 65;
+  --z-menu: 80;
+  --z-toast: 90;
+}

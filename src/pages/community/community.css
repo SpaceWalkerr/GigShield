@@ -1,0 +1,197 @@
+.skies {
+  position: relative;
+  background: #aab6b8;
+}
+.skies > ol {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: calc(36px + 0.75rem) 0 0;
+}
+@media (max-width: 59.99rem) {
+  .skies::after {
+    height: 3.5rem;
+  }
+}
+.skies li {
+  --lift: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+}
+.skies li + li {
+  border-top: 2px solid rgb(255 255 255 / 0.4);
+}
+.skies-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(14 26 34 / 0.62), rgb(14 26 34 / 0.12) 70%),
+    linear-gradient(rgb(17 30 40 / calc(var(--dark) * 0.82)), rgb(17 30 40 / calc(var(--dark) * 0.62))),
+    url("/cover/sky.webp") 50% 40% / max(100%, 60rem) auto;
+}
+.skies li > .rainfall {
+  z-index: -1;
+  opacity: calc((var(--dark) - 0.25) * 1.3);
+}
+.skies button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: 0.75rem var(--gutter);
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.skies button > .display {
+  font-size: 1.5rem;
+  line-height: 1.05;
+}
+.skies button > strong {
+  font-size: 1.25rem;
+}
+.skies button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+.skies-more {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 var(--gutter) 1.5rem;
+}
+.skies li:not([data-open]) .skies-more {
+  display: none;
+}
+.skies-more > p {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.skies-more > p {
+  margin-top: -0.75rem;
+}
+.skies-more dl {
+  display: grid;
+  margin: 0;
+}
+.skies-more dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid rgb(255 255 255 / 0.35);
+}
+.skies-more dd {
+  margin: 0;
+  font-weight: 700;
+}
+.skies-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 24rem;
+  font-weight: 600;
+}
+
+@media (min-width: 60rem) {
+  .skies > ol {
+    flex-direction: row;
+    height: clamp(31rem, calc(100svh - 20rem), 42rem);
+    padding: 0;
+  }
+  .skies li {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex-grow 520ms var(--ease-pull);
+  }
+  .skies li + li {
+    border-top: 0;
+    border-left: 2px solid rgb(255 255 255 / 0.4);
+  }
+  .skies li[data-open] {
+    flex-grow: 3.4;
+  }
+  .skies-sky {
+    background:
+      linear-gradient(rgb(14 26 34 / 0) 42%, rgb(14 26 34 / 0.74)),
+      linear-gradient(rgb(17 30 40 / calc(var(--dark) * 0.86)), rgb(17 30 40 / calc(var(--dark) * 0.66))),
+      linear-gradient(rgb(214 230 240 / calc((0.7 - var(--dark)) * 0.9)), transparent 70%),
+      url("/cover/sky.webp") 50% 40% / auto 130%;
+  }
+  .skies button {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+  }
+  .skies button > .display {
+    position: absolute;
+    left: 1.375rem;
+    bottom: 5.5rem;
+    font-size: 1.875rem;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .skies button > strong {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 2.25rem;
+    font-size: 1.5rem;
+  }
+  .skies li:not([data-open]) button:hover > .display {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  .skies li[data-open] button > .display {
+    left: 2rem;
+    bottom: 15.5rem;
+    font-size: clamp(2rem, 3vw, 2.75rem);
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .skies li[data-open] button > strong {
+    left: 2rem;
+    bottom: 10rem;
+    font-size: 5rem;
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1;
+  }
+  .skies-more {
+    position: absolute;
+    left: 2rem;
+    bottom: 1.75rem;
+    width: min(24rem, calc(100% - 4rem));
+    padding: 0;
+    pointer-events: none;
+    animation: skies-in 320ms ease 180ms both;
+  }
+  @keyframes skies-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skies li {
+    transition: none;
+  }
+  .skies-more {
+    animation: none;
+  }
+}
+.skies-next {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
