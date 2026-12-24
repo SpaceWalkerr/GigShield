@@ -174,10 +174,10 @@
     var(--tarp);
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 17px) no-repeat,
-    radial-gradient(66px 18px at 50% 0, #000 98%, transparent) bottom / 130px 18px round no-repeat;
+    radial-gradient(51% 18px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 130px 19px round no-repeat;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 17px) no-repeat,
-    radial-gradient(66px 18px at 50% 0, #000 98%, transparent) bottom / 130px 18px round no-repeat;
+    radial-gradient(51% 18px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 130px 19px round no-repeat;
 }
 .drop-tarp > .eyelet {
   --s: 26px;

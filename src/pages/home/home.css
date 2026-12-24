@@ -345,10 +345,10 @@ html[lang="hi"] .hero-title {
     var(--tarp);
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat,
-    radial-gradient(62px 12px at 50% 0, #000 98%, transparent) bottom / 122px 12px round no-repeat;
+    radial-gradient(51% 12px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 122px 13px round no-repeat;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat,
-    radial-gradient(62px 12px at 50% 0, #000 98%, transparent) bottom / 122px 12px round no-repeat;
+    radial-gradient(51% 12px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 122px 13px round no-repeat;
 }
 .week-rings {
   position: absolute;

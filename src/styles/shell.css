@@ -14,11 +14,11 @@
     url("/cover/tarp.webp") 0 22% / 56rem auto,
     var(--tarp);
   -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
-    radial-gradient(60px 7px at 50% 0, #000 98%, transparent) bottom / 120px 7px round no-repeat;
+    linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+    radial-gradient(51% 7px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 120px 8px round no-repeat;
   mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
-    radial-gradient(60px 7px at 50% 0, #000 98%, transparent) bottom / 120px 7px round no-repeat;
+    linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+    radial-gradient(51% 7px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 120px 8px round no-repeat;
   transform: translateY(-110%);
   transition: transform 320ms var(--ease-pull);
 }
@@ -297,6 +297,9 @@ dialog.menu {
   position: absolute;
   inset: 0;
 }
+/* Every scalloped edge in the app ends one empty pixel past its box. At pixel
+   ratios like 2.625 the pattern's first row shows again after its last one, and
+   would draw a hairline along the edge. */
 .cover-cloth {
   background:
     linear-gradient(rgb(8 49 122 / 0.36), rgb(8 49 122 / 0.36)),
@@ -304,10 +307,10 @@ dialog.menu {
     var(--tarp);
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 35px) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='36' preserveAspectRatio='none' viewBox='0 0 260 36'%3E%3Cpath d='M0 0H260V6Q130 62 0 6Z'/%3E%3C/svg%3E") bottom / 260px 36px round no-repeat;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='37' preserveAspectRatio='none' viewBox='0 0 260 37'%3E%3Cpath d='M0 0H260V6Q130 62 0 6Z'/%3E%3C/svg%3E") 50% calc(100% + 1px) / 260px 37px round no-repeat;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 35px) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='36' preserveAspectRatio='none' viewBox='0 0 260 36'%3E%3Cpath d='M0 0H260V6Q130 62 0 6Z'/%3E%3C/svg%3E") bottom / 260px 36px round no-repeat;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='37' preserveAspectRatio='none' viewBox='0 0 260 37'%3E%3Cpath d='M0 0H260V6Q130 62 0 6Z'/%3E%3C/svg%3E") 50% calc(100% + 1px) / 260px 37px round no-repeat;
 }
 .cover-hem {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='70' preserveAspectRatio='none' viewBox='0 0 260 70' fill='none'%3E%3Cpath d='M0 28Q130 84 260 28' stroke='%23fff' stroke-opacity='.38' stroke-width='1.6'/%3E%3Cpath d='M0 18Q130 74 260 18' stroke='%23fff' stroke-opacity='.26' stroke-width='1.6' stroke-dasharray='6 5'/%3E%3C/svg%3E") bottom / 260px 70px round no-repeat;
@@ -333,13 +336,13 @@ dialog.menu {
 /* A full-width picture that starts behind the hem. It has to be cut to the same
    scallops because the page's content is painted above the tarp. */
 .under-hem {
-  --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='36' preserveAspectRatio='none' viewBox='0 0 260 36'%3E%3Cpath d='M0 6Q130 62 260 6V36H0Z'/%3E%3C/svg%3E");
+  --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='37' preserveAspectRatio='none' viewBox='0 -1 260 37'%3E%3Cpath d='M0 6Q130 62 260 6V36H0Z'/%3E%3C/svg%3E");
   margin-top: -36px;
   -webkit-mask:
-    var(--edge) top / 260px 36px round no-repeat,
+    var(--edge) 50% -1px / 260px 37px round no-repeat,
     linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 35px) no-repeat;
   mask:
-    var(--edge) top / 260px 36px round no-repeat,
+    var(--edge) 50% -1px / 260px 37px round no-repeat,
     linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 35px) no-repeat;
 }
 .under-hem::after {

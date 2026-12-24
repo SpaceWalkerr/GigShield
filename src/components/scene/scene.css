@@ -148,10 +148,10 @@
     var(--tarp);
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat,
-    radial-gradient(57px 14px at 50% 0, #000 98%, transparent) bottom / 112px 14px round no-repeat;
+    radial-gradient(51% 14px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 112px 15px round no-repeat;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat,
-    radial-gradient(57px 14px at 50% 0, #000 98%, transparent) bottom / 112px 14px round no-repeat;
+    radial-gradient(51% 14px at 50% 0, #000 98%, transparent) 50% calc(100% + 1px) / 112px 15px round no-repeat;
   transform: translateX(-104%);
   transition: transform 1000ms var(--ease-pull);
 }
