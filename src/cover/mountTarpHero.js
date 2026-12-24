@@ -1,4 +1,5 @@
 import { createTarpScene } from "./tarpScene";
+import { watchSharpness } from "./watchSharpness";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const STEP = 1 / 60;
@@ -55,8 +56,6 @@ export function mountTarpHero({ canvas, stage, slot, track, still }) {
   let frame = 0;
   let last = 0;
   let owed = 0;
-  let slow = 0;
-  let counted = 0;
   let onScreen = true;
   let gone = false;
 
@@ -101,8 +100,20 @@ export function mountTarpHero({ canvas, stage, slot, track, still }) {
     paint();
   };
 
+  const keepUp = watchSharpness({
+    quality,
+    least: 0.75,
+    by: 0.75,
+    finish: scene.finish,
+    change: (next) => {
+      quality = next;
+      layout();
+    },
+  });
+
   const loop = (now) => {
     frame = window.requestAnimationFrame(loop);
+    const began = performance.now();
     const elapsed = Math.min(0.1, (now - last) / 1000 || STEP);
     last = now;
     owed += elapsed;
@@ -118,20 +129,7 @@ export function mountTarpHero({ canvas, stage, slot, track, still }) {
     }
     if (steps === 3) owed = 0;
     paint();
-
-    // drop resolution, not frames, when a phone struggles
-    if (opening === 1 && quality > 0.75) {
-      counted += 1;
-      if (elapsed > 0.024) slow += 1;
-      if (counted === 50) {
-        if (slow > 25) {
-          quality = Math.max(0.75, quality * 0.75);
-          layout();
-        }
-        counted = 0;
-        slow = 0;
-      }
-    }
+    if (opening === 1) keepUp(elapsed, began);
   };
 
   const start = () => {

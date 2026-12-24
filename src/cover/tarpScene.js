@@ -186,6 +186,7 @@ export function createTarpScene(canvas, options = {}) {
   const zFront = () => S.depth * 0.42;
   const zBack = () => -S.depth * 0.58;
 
+  const onePixel = new Uint8Array(4);
   let time = 0;
   let raise = options.raise ?? 1;
   let gustForce = 0;
@@ -749,6 +750,8 @@ export function createTarpScene(canvas, options = {}) {
     },
     setFrame(rope, low) { S.frame = { rope, low }; },
     visibleWidth,
+    /** Returns once the picture is really drawn, so a frame's work can be timed. */
+    finish() { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, onePixel); },
     setCamera(start, end) { S.cameraStart = start; S.cameraEnd = end; },
     resize(width, height) {
       if (canvas.width === width && canvas.height === height) return;
