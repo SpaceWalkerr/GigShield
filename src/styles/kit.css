@@ -872,10 +872,10 @@ details.fold > div {
     var(--tarp);
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
-    radial-gradient(38px 9px at 50% 0, #000 97%, transparent) bottom / 74px 9px round no-repeat;
+    radial-gradient(51% 9px at 50% 0, #000 97%, transparent) 50% calc(100% + 1px) / 74px 10px round no-repeat;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
-    radial-gradient(38px 9px at 50% 0, #000 97%, transparent) bottom / 74px 9px round no-repeat;
+    radial-gradient(51% 9px at 50% 0, #000 97%, transparent) 50% calc(100% + 1px) / 74px 10px round no-repeat;
 }
 .day-tarp > span {
   position: absolute;
