@@ -17,12 +17,27 @@ function hoursOf(plan, t) {
   return t(`${clock(from)} to ${clock(to)}`, `${clock(from)} से ${clock(to)}`, `${clock(from)} se ${clock(to)}`);
 }
 
+// "How much" about money, not "how much time"
+const howMuch = /how much(?! time)|कितन[ाेी](?! (समय|देर|टाइम))|\bkitn[aei](?! (time|samay|der)\b)/i;
+
+const causeWords = {
+  "heavy-rain": /rain|storm|बारिश|बरसात|baa?rish|barsaat/i,
+  heatwave: /heat|\bhot\b|\bloo\b|garmi|गर्मी|(^|\s)लू(\s|$)/i,
+  "aqi-spike": /\bair\b|aqi|pollut|smog|हवा|प्रदूषण|hawa|pradushan/i,
+  "platform-outage": /outage|crash|\bapp\b.*(down|band)|ऐप.*बंद/i,
+  "curfew-lockdown": /curfew|lockdown|कर्फ्यू/i,
+  "local-strike": /strike|bandh|हड़ताल|hadtaal/i,
+  "zone-closure": /(zone|area).*(clos|band)|clos.*(zone|area)|ज़ोन.*बंद/i,
+};
+const namedCause = (text) => Object.keys(causeWords).find((id) => causeWords[id].test(text));
+
 const list = (rows) => rows.map((row) => `- ${row}`).join("\n");
 
 /**
  * What CookieByte answers by itself, from the numbers the app itself uses.
  * `ask` is the question on the button, `words` spots the same question typed by
- * hand in any of the three languages. The first topic that matches wins.
+ * hand in any of the three languages. `answer` gets the rider's plan and the
+ * question itself. The first topic that matches wins.
  */
 export const topics = [
   {
@@ -50,6 +65,19 @@ export const topics = [
         t("The selfie check didn't pass", "सेल्फी जांच पास नहीं हुई", "Selfie check pass nahin hua"),
         t("You were more than 80 km from your city", "आप अपने शहर से 80 किमी से ज़्यादा दूर थे", "Aap apne shehar se 80 km se zyada door the"),
       ])}\n${t("Open **Payouts** to see the reason for each one.", "हर एक की वजह **भुगतान** में दिखेगी।", "Har ek ki wajah **Payouts** mein dikhegi.")}`,
+  },
+  {
+    id: "amount",
+    words: { test: (text) => howMuch.test(text) && Boolean(namedCause(text)) },
+    answer: (t, plan, text) => {
+      const id = namedCause(text);
+      const cap = formatCurrency(getDailyPayoutCap(plan.id));
+      return t(
+        `${triggerCopy[id].name[0]}: **${amount(id, plan)}** on the ${plan.name} plan.\nYour limit is ${cap} a day.`,
+        `${triggerCopy[id].name[1]}: ${plan.name} प्लान पर **${amount(id, plan)}**।\nआपकी सीमा दिन में ${cap} है।`,
+        `${triggerCopy[id].name[2]}: ${plan.name} plan par **${amount(id, plan)}**.\nAapki limit din mein ${cap} hai.`,
+      );
+    },
   },
   {
     id: "selfie",
@@ -85,7 +113,7 @@ export const topics = [
   {
     id: "time",
     ask: ["How long does a payout take?", "पैसा आने में कितना समय लगता है?", "Paisa aane mein kitna time lagta hai?"],
-    words: /how (long|soon|fast|quick)|when.*(paid|money|payout)|कितना समय|कितनी देर|कब (मिल|आए|आएगा)|kitna (time|samay)|kitni der|kab (mil|aay)/i,
+    words: /how (long|soon|fast|quick|much time)|when.*(paid|money|payout)|कितना समय|कितनी देर|कब (मिल|आए|आएगा)|kitna (time|samay)|kitni der|kab (mil|aay)/i,
     answer: (t) =>
       t(
         "A few seconds after your selfie check. The check itself takes about 3 seconds.\nThis is a demo, so no real money moves.",
@@ -120,7 +148,10 @@ export const topics = [
   },
   {
     id: "plans",
-    words: /plan|basic|standard|\bpro\b|cost|how much|limit|\bhours?\b|night|per day|प्लान|कितने|कितना|सीमा|रात|kitna|kitne|\braat\b/i,
+    // a question that also names a cause is about that cause
+    words: {
+      test: (text) => /plan|basic|standard|\bpro\b|cost|how much|limit|\bhours?\b|night|per day|प्लान|कितने|कितना|सीमा|रात|kitna|kitne|\braat\b/i.test(text) && !namedCause(text),
+    },
     answer: (t) =>
       `${t("There are three weekly plans:", "तीन साप्ताहिक प्लान हैं:", "Teen weekly plans hain:")}\n${list(
         planDetails.map((plan) => {
@@ -161,7 +192,11 @@ export function topicFor(text) {
   return topics.find((topic) => topic.words.test(text)) || null;
 }
 
-/** The rider's own plan, or Standard for a visitor who hasn't picked one. */
-export function chatPlan(session) {
-  return planDetails.find((plan) => plan.id === session?.selectedPlanId) || planDetails.find((plan) => plan.id === "standard");
+/** The plan named in the question, else the rider's own, else Standard. */
+export function chatPlan(session, text = "") {
+  return (
+    planDetails.find((plan) => new RegExp(`\\b${plan.name}\\b`, "i").test(text)) ||
+    planDetails.find((plan) => plan.id === session?.selectedPlanId) ||
+    planDetails.find((plan) => plan.id === "standard")
+  );
 }

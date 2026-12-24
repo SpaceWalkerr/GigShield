@@ -29,10 +29,33 @@ describe("CookieByte's own answers", () => {
       "how do I sign up": "start",
       "kab milega paisa": "time",
       "is this real money": "demo",
+      "kitna paisa milega agar baarish ho": "amount",
+      "when it rains how much money do I get": "amount",
+      "बारिश में कितना पैसा मिलेगा": "amount",
+      "app band ho jaye toh kitna milega": "amount",
+      "kitna time lagta hai baarish ka paisa aane mein": "time",
+      "baarish ka paisa kab milega": "time",
+      "how much time for a rain payout": "time",
+      "do you cover rain on basic": "causes",
       namaste: "hello",
     };
     Object.entries(asked).forEach(([question, id]) => expect(topicFor(question)?.id, question).toBe(id));
     expect(topicFor("tell me a joke")).toBeNull();
+  });
+
+  it("says what each cause pays, on the rider's plan or the one they name", () => {
+    const payout = (id, plan) => formatCurrency(triggerEvents.find((event) => event.id === id).payoutByPlan[plan]);
+    const reply = (text, session = { selectedPlanId: "basic" }) => topicFor(text).answer(languages[0], chatPlan(session, text), text);
+    expect(reply("how much do I get if it rains")).toContain(`Heavy rain: **${payout("heavy-rain", "basic")}** on the Basic plan`);
+    expect(reply("how much for a heatwave on pro?")).toContain(`Heatwave: **${payout("heatwave", "pro")}** on the Pro plan`);
+    const asked = {
+      "aqi-spike": "how much for bad air",
+      "platform-outage": "how much if the app is down",
+      "curfew-lockdown": "how much for a curfew",
+      "local-strike": "strike ho gayi toh kitna milega",
+      "zone-closure": "how much when my zone is closed",
+    };
+    Object.entries(asked).forEach(([id, text]) => expect(reply(text), text).toContain(payout(id, "basic")));
   });
 
   it("quotes the plan the rider is on", () => {
