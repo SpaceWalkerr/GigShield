@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { TriggerIcon } from "../../components/ui/icons";
 import { triggerCopy } from "../../data/triggerCopy";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 import { formatCurrency } from "../../utils/format";
 import { ago } from "../../utils/when";
@@ -22,7 +23,8 @@ const claimWord = {
 /** What stopped riders in this city lately, and what was started for you. */
 export default function NearbyTab({ dash }) {
   const t = useT();
-  const { claims, disruptions, city } = dash;
+  const { claims, disruptions } = dash;
+  const city = cityName(dash.city, t);
 
   return (
     <div className="tab-split even">
@@ -37,7 +39,7 @@ export default function NearbyTab({ dash }) {
                   <TriggerIcon id={item.triggerKey} size={26} />
                   <div>
                     <strong>{t(...(triggerCopy[item.triggerKey]?.name ?? [item.label]))}</strong>
-                    <p className="small muted">{[item.zoneName || item.city, ago(item.createdAt, t)].filter(Boolean).join(", ")}</p>
+                    <p className="small muted">{[item.zoneName || cityName(item.city, t), ago(item.createdAt, t)].filter(Boolean).join(", ")}</p>
                   </div>
                   <span className="level" data-level={level}>
                     {t(...word)}
@@ -71,7 +73,7 @@ export default function NearbyTab({ dash }) {
                   <strong>
                     {item.triggerKey && triggerCopy[item.triggerKey] ? t(...triggerCopy[item.triggerKey].name) : item.claimNumber}, {formatCurrency(item.approvedIncomeLoss || item.estimatedIncomeLoss || 0)}
                   </strong>
-                  <p className="small muted">{[item.zoneName || item.city, ago(item.createdAt, t)].filter(Boolean).join(", ")}</p>
+                  <p className="small muted">{[item.zoneName || cityName(item.city, t), ago(item.createdAt, t)].filter(Boolean).join(", ")}</p>
                 </div>
                 <span className="level" data-level={item.tone === "positive" ? "go" : "watch"}>
                   {t(...(claimWord[item.status] ?? [item.status]))}

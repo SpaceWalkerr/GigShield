@@ -2,6 +2,7 @@ import { LocateFixed, RotateCw } from "lucide-react";
 import RideScene from "../../components/scene/RideScene";
 import triggerEvents from "../../data/triggerEvents.json";
 import { airWords, skyWord } from "../../data/weatherCopy";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 import { formatCurrency } from "../../utils/format";
 import { timeOf } from "../../utils/when";
@@ -16,13 +17,14 @@ function duskAt(hour) {
 /** The street outside, drawn from the live reading, with the reading beside it. */
 export default function OutsideNow({ live, city, plan, onClaim }) {
   const t = useT();
+  const town = cityName(city, t);
   const { status, data, exact, run, locate, locating, locationOff } = live;
   const story = readingCopy(data);
   const weather = data?.liveWeather;
   const raining = story.scene === "rain";
   const amount = story.trigger && data?.riskLevel === "high" ? triggerEvents.find((event) => event.id === story.trigger)?.payoutByPlan?.[plan.id] : 0;
   const busy = status === "loading";
-  const place = exact ? t("where you are", "जहां आप हैं", "jahan aap ho") : city;
+  const place = exact ? t("where you are", "जहां आप हैं", "jahan aap ho") : town;
 
   const facts = weather
     ? [
@@ -45,7 +47,7 @@ export default function OutsideNow({ live, city, plan, onClaim }) {
       <div className="over-card outside-card" aria-busy={busy}>
         {!data && status !== "error" ? (
           <div className="outside-wait" role="status">
-            <span className="sr-only">{t(`Checking the weather in ${city}`, `${city} का मौसम देख रहे हैं`, `${city} ka mausam dekh rahe hain`)}</span>
+            <span className="sr-only">{t(`Checking the weather in ${town}`, `${town} का मौसम देख रहे हैं`, `${town} ka mausam dekh rahe hain`)}</span>
             <i className="skel" style={{ width: "70%", height: "2.25rem" }} />
             <i className="skel" style={{ width: "100%", height: "1.125rem" }} />
             <i className="skel" style={{ width: "82%", height: "1.125rem" }} />
@@ -112,9 +114,9 @@ export default function OutsideNow({ live, city, plan, onClaim }) {
         {locationOff ? (
           <p className="small error" role="alert">
             {t(
-              `Location is switched off, so this is the reading for the middle of ${city}.`,
-              `लोकेशन बंद है, इसलिए यह ${city} के बीच की रीडिंग है।`,
-              `Location band hai, isliye yeh ${city} ke beech ki reading hai.`,
+              `Location is switched off, so this is the reading for the middle of ${town}.`,
+              `लोकेशन बंद है, इसलिए यह ${town} के बीच की रीडिंग है।`,
+              `Location band hai, isliye yeh ${town} ke beech ki reading hai.`,
             )}
           </p>
         ) : data ? (

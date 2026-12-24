@@ -1,3 +1,4 @@
+import { useT } from "../hooks/useT";
 import { languageModes } from "../utils/i18n";
 
 const options = [
@@ -6,23 +7,22 @@ const options = [
   { mode: languageModes.HINGLISH, label: "Hinglish", short: "Hin", lang: "hi-Latn" },
 ];
 
-function LanguageToggle({ languageMode, setLanguageMode, fullWidth = false }) {
+export default function LanguageToggle({ languageMode, setLanguageMode, fullWidth = false }) {
+  const t = useT();
   return (
-    <div role="group" aria-label="Language" className={fullWidth ? "lang lang-wide" : "lang"}>
+    <div role="group" aria-label={t("Language", "भाषा", "Bhasha")} className={fullWidth ? "lang lang-wide" : "lang"}>
       {options.map(({ mode, label, short, lang }) => (
-        <button
-          key={mode}
-          type="button"
-          lang={lang}
-          onClick={() => setLanguageMode(mode)}
-          aria-pressed={languageMode === mode}
-          aria-label={label}
-        >
-          {fullWidth ? label : short}
+        <button key={mode} type="button" lang={lang} aria-pressed={languageMode === mode} onClick={() => setLanguageMode(mode)}>
+          {fullWidth ? (
+            label
+          ) : (
+            <>
+              <span aria-hidden="true">{short}</span>
+              <span className="sr-only">{label}</span>
+            </>
+          )}
         </button>
       ))}
     </div>
   );
 }
-
-export default LanguageToggle;

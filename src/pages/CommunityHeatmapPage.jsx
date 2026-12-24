@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageCover from "../components/shell/PageCover";
+import { cityName } from "../data/cityPlaces";
 import { useT } from "../hooks/useT";
 import { getCommunityHeatmap } from "../utils/communityHeatmap";
 import "./community/community.css";
-
-const skyWords = [
-  [70, ["Work is stopping", "काम रुक रहा है", "Kaam ruk raha hai"]],
-  [50, ["Patchy", "रुक-रुक कर", "Ruk-ruk kar"]],
-  [0, ["Mostly clear", "ज़्यादातर साफ", "Zyadatar saaf"]],
-];
 
 /** One long monsoon sky, cut into cities. Darker and wetter means more work is stopping there. */
 export default function CommunityHeatmapPage() {
@@ -29,7 +24,7 @@ export default function CommunityHeatmapPage() {
 
   const rows = data ? [...data.rows].sort((a, b) => b.disruptionScore - a.disruptionScore).slice(0, 8) : [];
   const open = rows.find((row) => row.city === picked) || rows[0];
-  const word = (score) => t(...skyWords.find(([from]) => score >= from)[1]);
+  const own = rows.find((row) => row.own);
 
   return (
     <main>
@@ -55,19 +50,15 @@ export default function CommunityHeatmapPage() {
                   <span className="skies-sky" aria-hidden="true" />
                   <span className="rainfall" aria-hidden="true" />
                   <button type="button" aria-expanded={isOpen} onClick={() => setPicked(row.city)}>
-                    <span className="display">{row.city}</span>
+                    <span className="display">{cityName(row.city, t)}</span>
                     <strong className="num">{row.disruptionScore}%</strong>
                   </button>
                   <div className="skies-more" aria-hidden={!isOpen}>
-                    <p>{word(row.disruptionScore)}</p>
+                    <p>{t("Chance of work stopping", "काम रुकने की संभावना", "Kaam rukne ka chance")}</p>
                     <dl>
                       <div>
                         <dt>{t("Got paid for it", "भुगतान मिला", "Payout mila")}</dt>
                         <dd className="num">{row.payoutActivity}%</dd>
-                      </div>
-                      <div>
-                        <dt>{t("How busy it is", "कितनी हलचल", "Kitni halchal")}</dt>
-                        <dd className="num">{row.trustPulse}%</dd>
                       </div>
                       <div>
                         <dt>{t("Reports", "रिपोर्ट", "Reports")}</dt>
@@ -93,11 +84,11 @@ export default function CommunityHeatmapPage() {
             {data.source === "live"
               ? t("From forecasts riders have run on GigShield.", "GigShield पर राइडर के किए पूर्वानुमानों से।", "GigShield par riders ke kiye forecasts se.")
               : t("These are sample numbers, not live reports.", "ये नमूना आंकड़े हैं, लाइव रिपोर्ट नहीं।", "Yeh sample numbers hain, live reports nahin.")}{" "}
-            {rows.some((row) => row.own)
+            {own
               ? t(
-                  `${rows.find((row) => row.own).city} uses your own forecasts.`,
-                  `${rows.find((row) => row.own).city} में आपके अपने पूर्वानुमान हैं।`,
-                  `${rows.find((row) => row.own).city} mein aapke apne forecasts hain.`,
+                  `${own.city} uses your own forecasts.`,
+                  `${cityName(own.city, t)} में आपके अपने पूर्वानुमान हैं।`,
+                  `${own.city} mein aapke apne forecasts hain.`,
                 )
               : null}
           </p>

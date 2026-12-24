@@ -12,9 +12,10 @@ const riskWord = {
 /** Which apps are linked, and how the weekly price is made up. */
 export default function PlanTab({ dash }) {
   const t = useT();
-  const { apps, toggleApp, plan, price, riskLevel, optimizer } = dash;
+  const { apps, toggleApp, plan, price, optimizer } = dash;
   const suggestion = optimizer.recommendedPlan.id !== plan.id ? optimizer.recommendedPlan : null;
   const riskFee = price.adjustedPremium - price.subtotal;
+  const risk = riskWord[price.riskLevel];
 
   return (
     <div className="tab-split">
@@ -55,7 +56,7 @@ export default function PlanTab({ dash }) {
             <dd>{formatCurrency(price.platformLoadFee)}</dd>
           </div>
           <div>
-            <dt>{t(`Risk level: ${riskWord[riskLevel][0]}`, `जोखिम: ${riskWord[riskLevel][1]}`, `Risk level: ${riskWord[riskLevel][2]}`)}</dt>
+            <dt>{t(`Risk level: ${risk[0]}`, `जोखिम: ${risk[1]}`, `Risk level: ${risk[2]}`)}</dt>
             <dd>{formatCurrency(riskFee)}</dd>
           </div>
           <div className="plan-total">

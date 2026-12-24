@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { syncOnboardingToBackend } from "../services/backend/onboardingService";
 import { appsFromSignup } from "../utils/linkedApps";
+import { getPersonaRiskProfile } from "../utils/onboardingProfile";
 import { getSession, saveSession } from "../utils/session";
 
 /** Four steps, one per corner of the tarp. Step 5 is the finished cover. */
@@ -80,24 +81,27 @@ export function useVerificationFlow({ initial = {}, onSession } = {}) {
       localStorage.setItem(selectedPlanStorageKey, formData.selectedPlanId);
     }
     const result = await syncOnboardingToBackend(formData);
-    if (!result?.backend) {
+    const current = getSession();
+    // The dashboard charges the price agreed here, so it needs the same risk level
+    const { riskLevel } = getPersonaRiskProfile(formData);
+    if (result?.backend) {
+      if (current) saveSession({ ...current, riskLevel });
+    } else if (current) {
       // No account service: keep the new cover on this phone so the dashboard shows it
-      const current = getSession();
-      if (current) {
-        saveSession({
-          ...current,
-          name: formData.fullName.trim() || current.name,
-          city: formData.city.trim() || current.city,
-          workerId: formData.riderId.trim() || current.workerId,
-          selectedPlanId: formData.selectedPlanId,
-          coverageTriggers: formData.coverageTriggers,
-          preferredZones: formData.preferredZones,
-          workPattern: formData.workPattern,
-          weeklyEarningsBand: formData.weeklyEarningsBand,
-          platforms: appsFromSignup(formData.platform),
-          mode: "signup",
-        });
-      }
+      saveSession({
+        ...current,
+        name: formData.fullName.trim() || current.name,
+        city: formData.city.trim() || current.city,
+        workerId: formData.riderId.trim() || current.workerId,
+        selectedPlanId: formData.selectedPlanId,
+        coverageTriggers: formData.coverageTriggers,
+        preferredZones: formData.preferredZones,
+        workPattern: formData.workPattern,
+        weeklyEarningsBand: formData.weeklyEarningsBand,
+        platforms: appsFromSignup(formData.platform),
+        riskLevel,
+        mode: "signup",
+      });
     }
     onSession?.(getSession());
     setIsLoading(false);

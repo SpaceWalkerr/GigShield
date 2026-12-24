@@ -4,16 +4,13 @@ import IncomeRadarPanel, { TomorrowRows } from "../components/IncomeRadarPanel";
 import PageCover from "../components/shell/PageCover";
 import Knots from "../components/ui/Knots";
 import TarpClose from "../components/ui/TarpClose";
+import { cityName } from "../data/cityPlaces";
 import { useT } from "../hooks/useT";
 import { fetchLatestIncomeRadarSnapshot } from "../services/backend/incomeRadarService";
 import { buildIncomeRadar } from "../utils/incomeRadar";
 import "./radar/radar-page.css";
 
-const cities = [
-  { id: "New Delhi", name: ["New Delhi", "नई दिल्ली", "New Delhi"] },
-  { id: "Mumbai", name: ["Mumbai", "मुंबई", "Mumbai"] },
-  { id: "Bengaluru", name: ["Bengaluru", "बेंगलुरु", "Bengaluru"] },
-];
+const cities = ["New Delhi", "Mumbai", "Bengaluru"];
 
 export default function IncomeRadarPage() {
   const t = useT();
@@ -62,8 +59,8 @@ export default function IncomeRadarPage() {
           </div>
           <div className="seg" role="group" aria-label={t("City", "शहर", "Shehar")}>
             {cities.map((entry) => (
-              <button key={entry.id} type="button" aria-pressed={entry.id === city} onClick={() => setCity(entry.id)}>
-                {t(...entry.name)}
+              <button key={entry} type="button" aria-pressed={entry === city} onClick={() => setCity(entry)}>
+                {cityName(entry, t)}
               </button>
             ))}
           </div>

@@ -165,6 +165,7 @@ export function usePayout({ workerId, city }) {
       pushNotification({
         type: "success",
         category: "payouts",
+        quiet: true,
         title: t(`${formatCurrency(settled.payoutAmount)} paid`, `${formatCurrency(settled.payoutAmount)} मिले`, `${formatCurrency(settled.payoutAmount)} mil gaye`),
         message: cause ? t(...cause.name) : settled.triggerLabel,
       });

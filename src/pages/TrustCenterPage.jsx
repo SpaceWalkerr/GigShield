@@ -4,6 +4,7 @@ import EyeletRing from "../components/selfie/EyeletRing";
 import PageCover from "../components/shell/PageCover";
 import { TriggerIcon } from "../components/ui/icons";
 import { triggerCopy } from "../data/triggerCopy";
+import { cityName } from "../data/cityPlaces";
 import { useT } from "../hooks/useT";
 import { fetchOperationsInsights } from "../services/backend/operationsInsightsService";
 import { formatCurrency } from "../utils/format";
@@ -170,7 +171,7 @@ export default function TrustCenterPage() {
                   <span>
                     <strong>{t(...(triggerCopy[item.triggerKey]?.name ?? [item.label]))}</strong>
                     <span className="muted">
-                      {item.city}, {ago(item.createdAt, t)}
+                      {cityName(item.city, t)}, {ago(item.createdAt, t)}
                     </span>
                   </span>
                   <span className="level" data-level={levelBySeverity[item.severity] || "watch"}>
@@ -195,7 +196,7 @@ export default function TrustCenterPage() {
                       {{ low: t("Clear", "साफ", "Clear"), medium: t("Careful", "सावधान", "Careful"), high: t("Stopped work", "काम रुका", "Kaam ruka") }[risk]}
                     </span>
                     <span>
-                      <strong>{item.city}</strong>
+                      <strong>{cityName(item.city, t)}</strong>
                       <span className="muted">
                         {ago(item.assessedAt, t)}, {t(`${item.confidence}% sure`, `${item.confidence}% पक्का`, `${item.confidence}% sure`)}
                       </span>

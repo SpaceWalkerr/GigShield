@@ -129,13 +129,13 @@ function multiply(a, b) {
 export const presets = {
   canopy: {
     width: 5.2, depth: 2.5, front: 0, back: -0.1, valance: 0.42, slack: 1.035, edge: 1.003, eyelets: 7,
-    nx: 64, nz: 20, nv: 6, rain: 0.8, wind: 0.05, drops: 2600, rope: 0.02, load: 7, sag: 0.2,
+    nx: 64, nz: 20, nv: 6, rain: 0.8, wind: 0.05, drops: 2600, rope: 0.02, load: 7, sag: 0.2, hold: 0.07, deep: 1.2,
     cameraStart: { fov: 36, eye: [0, -1.95, 4.9], at: [0, -0.62, 0] },
     cameraEnd: { fov: 52, eye: [0, -1.25, 1.7], at: [0, 0.35, -0.8] },
   },
   sheet: {
     width: 3.1, depth: 2.2, front: 0, back: 0.06, valance: 0, slack: 0.992, edge: 0.992, eyelets: 2,
-    nx: 34, nz: 24, nv: 0, rain: 0.75, wind: 0.05, drops: 900, rope: 0.042, load: 1.6, sag: 0.1, rounds: 16, rainOver: true,
+    nx: 34, nz: 24, nv: 0, rain: 0.75, wind: 0.05, drops: 900, rope: 0.042, load: 1.6, sag: 0.1, hold: Infinity, deep: Infinity, rounds: 16, rainOver: true,
     cameraStart: { fov: 32, eye: [0, 3.1, 5.6], at: [0, -0.12, 0] },
   },
 };
@@ -454,7 +454,15 @@ export function createTarpScene(canvas, options = {}) {
       spill(f, sheetMode ? 0.25 : 0.35, (NY - 1) * NX + i);
     }
     if (sheetMode) for (let j = 1; j < NZ - 1; j += 1) { spill(j * NX, 0.25, j * NX); spill(j * NX + NX - 1, 0.25, j * NX + NX - 1); }
-    for (let k = 0; k < NZ * NX; k += 1) W[k] *= 0.999;
+    // A full tarp runs over. Without a limit the pool drags the sheet lower for
+    // as long as the page stays open, until it hangs over the words below.
+    let held = 0;
+    for (let k = 0; k < NZ * NX; k += 1) {
+      W[k] = Math.min(W[k] * 0.999, S.deep);
+      held += W[k];
+    }
+    const room = (S.hold * NZ * NX) / held;
+    if (room < 1) for (let k = 0; k < NZ * NX; k += 1) W[k] *= room;
 
     // spray kicked up along the leading edge
     const n = S.rain * raise * 26 * dt;

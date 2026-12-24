@@ -77,6 +77,10 @@ td,
 output {
   font-variant-numeric: tabular-nums;
 }
+/* set tight, the comma in ₹2,310 touches the digits beside it */
+.num {
+  letter-spacing: 0.006em;
+}
 
 a {
   color: inherit;

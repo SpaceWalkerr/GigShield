@@ -4,11 +4,11 @@ export function coverHours(text) {
   return match ? [Number(match[1]), Number(match[2])] : [0, 24];
 }
 
-/** 18.5 to "6:30 pm". */
+/** 18.5 to "6:30 pm", joined so it never splits over two lines. */
 export function clock(hour) {
   const whole = Math.floor(hour) % 24;
   const minutes = Math.round((hour % 1) * 60);
-  return `${whole % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""} ${whole < 12 ? "am" : "pm"}`;
+  return `${whole % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}\u00a0${whole < 12 ? "am" : "pm"}`;
 }
 
 /** How many hours of a shift a plan covers. Shifts may run past midnight. */

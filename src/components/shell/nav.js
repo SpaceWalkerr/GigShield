@@ -28,6 +28,17 @@ export function isAppPath(pathname) {
   return appPaths.has(pathname);
 }
 
+const otherTitles = {
+  "/get-protected": ["Get covered", "कवर लें", "Cover lo"],
+  "/payout": ["Get a payout", "भुगतान लें", "Payout lo"],
+  "/payout-received": ["Receipt", "रसीद", "Receipt"],
+};
+
+/** The page's name for the browser tab. The home page has none of its own. */
+export function pageName(pathname) {
+  return [...siteLinks, ...coverLinks, ...moreLinks].find((item) => item.path === pathname)?.label || otherTitles[pathname] || null;
+}
+
 /** A page can sit under a menu item without being it. */
 const parents = {
   "/fraud-guard": "/triggers",

@@ -68,7 +68,7 @@ export function useLiveCheck({ session, setSession, plan, apps, saved }) {
       const found = weatherCopy[stamped.lastTrigger || stamped.triggerType];
       if (stamped.riskLevel === "high" && found?.trigger && announced.current !== stamped.lastTrigger) {
         announced.current = stamped.lastTrigger;
-        pushNotification({ type: "warning", category: "alerts", title: now.t(...found.title), message: now.t(...found.text) });
+        pushNotification({ type: "warning", category: "alerts", quiet: true, title: now.t(...found.title), message: now.t(...found.text) });
       }
     } catch (error) {
       console.warn("[LiveCheck]", error.message);

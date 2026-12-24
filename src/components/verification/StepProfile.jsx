@@ -1,12 +1,11 @@
 import { useState } from "react";
+import { cityName } from "../../data/cityPlaces";
+import { cities, earningsBands, mappedCities, workPatterns } from "../../data/riderCopy";
 import { useT } from "../../hooks/useT";
 import { getCityZones } from "../../utils/incomeRadar";
 import { validateAge, validateCity, validateFullName } from "../../utils/validation";
 import { zoneTrouble } from "../../data/zoneCopy";
 import { Field, Picks } from "../ui/Field";
-
-const cities = ["New Delhi", "Mumbai", "Bengaluru", "Gurugram", "Noida", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad"];
-const mappedCities = new Set(["New Delhi", "Mumbai", "Bengaluru"]);
 
 export default function StepProfile({ formData, updateField, onNext }) {
   const t = useT();
@@ -73,7 +72,7 @@ export default function StepProfile({ formData, updateField, onNext }) {
             </option>
             {cities.map((city) => (
               <option key={city} value={city}>
-                {city}
+                {cityName(city, t)}
               </option>
             ))}
             <option value="other">{t("Another city", "कोई और शहर", "Koi aur shehar")}</option>
@@ -114,12 +113,7 @@ export default function StepProfile({ formData, updateField, onNext }) {
         name="workPattern"
         isPicked={(id) => formData.workPattern === id}
         onPick={(id) => updateField("workPattern", id)}
-        options={[
-          { id: "full_time", label: t("Full time", "फुल टाइम", "Full time"), text: t("Most days, long hours", "ज़्यादातर दिन, लंबे घंटे", "Zyadatar din, lambe ghante") },
-          { id: "peak_hours", label: t("Rush hours", "रश के समय", "Rush hours"), text: t("Lunch and dinner", "लंच और डिनर", "Lunch aur dinner") },
-          { id: "flexible", label: t("When I can", "जब समय मिले", "Jab time mile"), text: t("It changes", "बदलता रहता है", "Badalta rehta hai") },
-          { id: "weekends", label: t("Weekends", "वीकेंड", "Weekends"), text: t("Mostly Saturday and Sunday", "ज़्यादातर शनिवार, रविवार", "Zyadatar Saturday, Sunday") },
-        ]}
+        options={workPatterns.map((entry) => ({ id: entry.id, label: t(...entry.name), text: t(...entry.when) }))}
       />
 
       <Picks
@@ -127,12 +121,7 @@ export default function StepProfile({ formData, updateField, onNext }) {
         name="weeklyEarningsBand"
         isPicked={(id) => formData.weeklyEarningsBand === id}
         onPick={(id) => updateField("weeklyEarningsBand", id)}
-        options={[
-          { id: "under_6000", label: t("Under ₹6,000", "₹6,000 से कम", "₹6,000 se kam") },
-          { id: "6000_10000", label: "₹6,000 – ₹10,000" },
-          { id: "10000_15000", label: "₹10,000 – ₹15,000" },
-          { id: "above_15000", label: t("Over ₹15,000", "₹15,000 से ज़्यादा", "₹15,000 se zyada") },
-        ]}
+        options={earningsBands.map((entry) => ({ id: entry.id, label: t(...entry.name) }))}
       />
 
       {zones.length > 0 ? (

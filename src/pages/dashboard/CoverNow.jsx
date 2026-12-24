@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageCover from "../../components/shell/PageCover";
 import DayStrip from "../../components/ui/DayStrip";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 import { clock, coverHours } from "../../utils/dayHours";
 import { formatCurrency } from "../../utils/format";
@@ -20,7 +21,8 @@ function useHourNow() {
 export default function CoverNow({ session, dash }) {
   const t = useT();
   const hour = useHourNow();
-  const { plan, price, city, apps, dailyCap, paidTodayAmount, waitingPayout } = dash;
+  const { plan, price, apps, dailyCap, paidTodayAmount, waitingPayout } = dash;
+  const city = cityName(dash.city, t);
   const [from, to] = coverHours(plan.coverageHours);
   const allDay = to - from === 24;
   const isOn = hour >= from && hour < to;

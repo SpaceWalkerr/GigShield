@@ -8,6 +8,11 @@ const riskMultiplierByLevel = {
 
 export const supportedRiskLevels = Object.keys(riskMultiplierByLevel);
 
+/** The riskier of two levels. A missing level never wins. */
+export function higherRisk(a, b) {
+  return supportedRiskLevels.indexOf(a) > supportedRiskLevels.indexOf(b) ? a : b;
+}
+
 export function getRiskMultiplier(riskLevel) {
   return riskMultiplierByLevel[riskLevel] ?? riskMultiplierByLevel.Medium;
 }

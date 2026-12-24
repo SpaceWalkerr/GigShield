@@ -7,7 +7,7 @@ import PageCover from "./components/shell/PageCover";
 import SiteFooter from "./components/shell/SiteFooter";
 import TabBar from "./components/shell/TabBar";
 import { CoverContext } from "./components/shell/coverContext";
-import { isAppPath } from "./components/shell/nav";
+import { isAppPath, pageName } from "./components/shell/nav";
 import { useHydratedSession } from "./hooks/useHydratedSession";
 import { useT } from "./hooks/useT";
 import { getRouterBasename } from "./utils/authRedirect";
@@ -119,6 +119,14 @@ function AppShell() {
   const { session, sessionReady, setSession } = useHydratedSession();
   const [coverHeight, setCoverHeight] = useState(0);
   const inApp = isAppPath(pathname);
+  const name = pageName(pathname);
+  const title = name
+    ? `${t(...name)} | GigShield`
+    : t("GigShield: weekly income cover for delivery riders", "GigShield: डिलीवरी राइडर्स के लिए हफ्ते का कमाई कवर", "GigShield: delivery riders ke liye hafte ka income cover");
+
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   useEffect(() => {
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
@@ -129,6 +137,10 @@ function AppShell() {
       <a className="skip-link" href="#content">
         {t("Skip to content", "सीधे सामग्री पर जाएं", "Seedha content par jao")}
       </a>
+      {/* screen readers hear which page opened */}
+      <p className="sr-only" aria-live="polite">
+        {navigationType === "PUSH" ? title : ""}
+      </p>
       <WorkerNotificationBridge session={session} sessionReady={sessionReady} />
       <NotificationStack />
       <Navbar />

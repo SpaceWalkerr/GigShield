@@ -1,4 +1,5 @@
 import { triggerCopy } from "../../data/triggerCopy";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 import { formatCurrency } from "../../utils/format";
 import { onDate } from "../../utils/when";
@@ -44,9 +45,9 @@ export default function Sweeps({ ops }) {
             <h2 className="t-2">{t("What it found", "क्या मिला", "Kya mila")}</h2>
             <p className="soft">
               {t(
-                `${onDate(sweep.scannedAt, true)}. ${sweep.syncedCount} saved, ${sweep.expiredCount} old ones closed.`,
-                `${onDate(sweep.scannedAt, true)}। ${sweep.syncedCount} सेव हुए, ${sweep.expiredCount} पुराने बंद हुए।`,
-                `${onDate(sweep.scannedAt, true)}. ${sweep.syncedCount} save hue, ${sweep.expiredCount} purane band hue.`,
+                `${onDate(sweep.scannedAt, t, true)}. ${sweep.syncedCount} saved, ${sweep.expiredCount} old ones closed.`,
+                `${onDate(sweep.scannedAt, t, true)}। ${sweep.syncedCount} सेव हुए, ${sweep.expiredCount} पुराने बंद हुए।`,
+                `${onDate(sweep.scannedAt, t, true)}. ${sweep.syncedCount} save hue, ${sweep.expiredCount} purane band hue.`,
               )}
             </p>
             <ul className="rows scan-rows">
@@ -54,7 +55,7 @@ export default function Sweeps({ ops }) {
                 const [level, word] = riskWord[String(scan.riskLevel || "low").toLowerCase()] || riskWord.low;
                 return (
                   <li key={`${scan.city}-${scan.scannedAt}`}>
-                    <h3 className="t-4">{scan.city}</h3>
+                    <h3 className="t-4">{cityName(scan.city, t)}</h3>
                     <span className="level" data-level={level}>
                       {t(...word)}
                     </span>

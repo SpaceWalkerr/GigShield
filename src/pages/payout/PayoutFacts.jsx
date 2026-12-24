@@ -11,8 +11,8 @@ export default function PayoutFacts({ receipt }) {
   const rows = [
     [t("What for", "किसलिए", "Kis liye"), cause ? t(...cause.name) : receipt.triggerLabel || receipt.triggerId],
     [t("Plan", "प्लान", "Plan"), receipt.planName || receipt.planId],
-    [t("Started", "शुरू हुआ", "Shuru hua"), onDate(receipt.createdAt, true)],
-    receipt.receivedAt ? [t("Paid", "मिला", "Mila"), onDate(receipt.receivedAt, true)] : null,
+    [t("Started", "शुरू हुआ", "Shuru hua"), onDate(receipt.createdAt, t, true)],
+    receipt.receivedAt ? [t("Paid", "मिला", "Mila"), onDate(receipt.receivedAt, t, true)] : null,
     [t("Payout ID", "भुगतान आईडी", "Payout ID"), receipt.payoutId],
   ].filter((row) => row && row[1]);
 

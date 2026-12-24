@@ -98,7 +98,7 @@ export default function Navbar() {
                 {t("Get covered", "कवर लें", "Cover lo")}
               </Link>
             ) : null}
-            <button type="button" className="nav-menu" aria-haspopup="dialog" onClick={() => menuRef.current?.showModal()}>
+            <button type="button" className="nav-menu" aria-haspopup="dialog" aria-label={t("Menu", "मेन्यू", "Menu")} onClick={() => menuRef.current?.showModal()}>
               <Menu size={22} strokeWidth={2.5} aria-hidden="true" />
               <span>{t("Menu", "मेन्यू", "Menu")}</span>
             </button>

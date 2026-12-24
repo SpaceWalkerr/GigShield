@@ -5,10 +5,10 @@ export const cities = ["New Delhi", "Mumbai", "Bengaluru", "Gurugram", "Noida", 
 export const mappedCities = new Set(["New Delhi", "Mumbai", "Bengaluru"]);
 
 export const workPatterns = [
-  { id: "full_time", name: ["Full time", "पूरे समय", "Full time"] },
-  { id: "peak_hours", name: ["Peak hours", "भीड़ के घंटों में", "Peak hours"] },
-  { id: "flexible", name: ["When it suits me", "जब ठीक लगे", "Jab theek lage"] },
-  { id: "weekends", name: ["Mostly weekends", "ज़्यादातर वीकेंड", "Zyadatar weekend"] },
+  { id: "full_time", name: ["Full time", "फुल टाइम", "Full time"], when: ["Most days, long hours", "ज़्यादातर दिन, लंबे घंटे", "Zyadatar din, lambe ghante"] },
+  { id: "peak_hours", name: ["Rush hours", "रश के समय", "Rush hours"], when: ["Lunch and dinner", "लंच और डिनर", "Lunch aur dinner"] },
+  { id: "flexible", name: ["When I can", "जब समय मिले", "Jab time mile"], when: ["It changes", "बदलता रहता है", "Badalta rehta hai"] },
+  { id: "weekends", name: ["Weekends", "वीकेंड", "Weekends"], when: ["Mostly Saturday and Sunday", "ज़्यादातर शनिवार, रविवार", "Zyadatar Saturday, Sunday"] },
 ];
 
 export const earningsBands = [

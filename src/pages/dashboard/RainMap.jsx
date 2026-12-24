@@ -3,6 +3,7 @@ import L from "leaflet";
 import { LocateFixed } from "lucide-react";
 import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 
 const rainKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
@@ -21,7 +22,7 @@ export default function RainMap({ live, city }) {
   const { position, exact, locate, locating } = live;
   const pin = useMemo(() => L.divIcon({ className: "map-pin", html: "<i></i>", iconSize: [28, 40], iconAnchor: [14, 38] }), []);
   const [tilesOff, setTilesOff] = useState(false);
-  const place = exact ? t("You are here", "आप यहां हैं", "Aap yahan ho") : city;
+  const place = exact ? t("You are here", "आप यहां हैं", "Aap yahan ho") : cityName(city, t);
 
   return (
     <div className="rain-map">

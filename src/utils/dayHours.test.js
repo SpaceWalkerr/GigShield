@@ -8,10 +8,10 @@ describe("day hours", () => {
   });
 
   it("writes the time the way people say it", () => {
-    expect(clock(0)).toBe("12 am");
-    expect(clock(12)).toBe("12 pm");
-    expect(clock(18.5)).toBe("6:30 pm");
-    expect(clock(24)).toBe("12 am");
+    expect(clock(0)).toBe("12\u00a0am");
+    expect(clock(12)).toBe("12\u00a0pm");
+    expect(clock(18.5)).toBe("6:30\u00a0pm");
+    expect(clock(24)).toBe("12\u00a0am");
   });
 
   it("counts covered hours, including shifts past midnight", () => {

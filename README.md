@@ -94,7 +94,7 @@ GigShield covers **income loss only**, triggered by verified external disruption
 **Frontend:**
 - ⚛️ React + Vite for blazing-fast builds
 - 🎨 Tailwind CSS for responsive mobile-first design
-- ✨ Framer Motion for smooth, delightful animations
+- ✨ Hand-written CSS motion and a WebGL cloth simulation for the tarpaulin
 - 🗺️ React Router for seamless navigation
 
 **Logic Layer:**
@@ -111,7 +111,7 @@ GigShield covers **income loss only**, triggered by verified external disruption
 
 Experience GigShield in action:
 
-1. Land on the homepage and click **"Start 60-sec Demo"**
+1. Open the menu, pick **Judge demo** and press **Start the minute**
 2. Enter **Income Radar** to see intelligent earning predictions
 3. View the **Live Dashboard** tracking earnings and protection
 4. Simulate a **payout flow** when disruption hits
@@ -203,7 +203,7 @@ GigShield monitors **external, verifiable disruption signals**:
 
 | Layer | Tech |
 |-------|------|
-| **Frontend** | React 19, Vite, Tailwind CSS, Framer Motion |
+| **Frontend** | React 19, Vite, Tailwind CSS, WebGL |
 | **Routing** | React Router v6 |
 | **Auth** | Supabase authentication hooks |
 | **Integrations** | Mock & simulated APIs for triggers, payouts, fraud workflows |

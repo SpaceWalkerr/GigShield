@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 import { getCurrentLocation, getCurrentWeather } from "../../utils/selfieVerification";
 import EyeletRing from "./EyeletRing";
@@ -13,6 +14,7 @@ import "./selfie.css";
  */
 export default function SelfieCheck({ verification, city, sending = false, onBegin, onApprove, onReset, children }) {
   const t = useT();
+  const town = cityName(city, t);
   const ring = useRef(null);
   const [photo, setPhoto] = useState("");
   const [placing, setPlacing] = useState(false);
@@ -97,7 +99,7 @@ export default function SelfieCheck({ verification, city, sending = false, onBeg
   const line = passed
     ? t("Check passed. Your payout is unlocked.", "जांच पूरी हुई। आपका भुगतान खुल गया।", "Check pass ho gaya. Aapka payout unlock hai.")
     : placing
-      ? t(`Checking you're near ${city}. Allow location if asked.`, `देख रहे हैं कि आप ${city} के पास हैं। पूछे तो लोकेशन की अनुमति दें।`, `Dekh rahe hain ki aap ${city} ke paas ho. Poochhe toh location allow karo.`)
+      ? t(`Checking you're near ${town}. Allow location if asked.`, `देख रहे हैं कि आप ${town} के पास हैं। पूछे तो लोकेशन की अनुमति दें।`, `Dekh rahe hain ki aap ${town} ke paas ho. Poochhe toh location allow karo.`)
       : stage === "opening"
         ? t("Allow the camera when your browser asks.", "ब्राउज़र पूछे तो कैमरे की अनुमति दें।", "Browser poochhe toh camera allow karo.")
         : stage === "loading"
@@ -107,9 +109,9 @@ export default function SelfieCheck({ verification, city, sending = false, onBeg
               ? t(`That looks like ${gestureByKey[seen].name[0]}. We need ${name}.`, `यह ${gestureByKey[seen].name[1]} लग रहा है। हमें ${name} चाहिए।`, `Yeh ${gestureByKey[seen].name[2]} lag raha hai. Humein ${name} chahiye.`)
               : t(`Show ${name} and hold still for 3 seconds.`, `${name} दिखाएं और 3 सेकंड स्थिर रखें।`, `${name} dikhao aur 3 second steady rakho.`)
             : t(
-                `Copy one hand sign for 3 seconds, and we'll check you're in ${city}. The photo stays on this phone and isn't saved.`,
-                `3 सेकंड तक एक हाथ का इशारा दिखाएं, और हम देखेंगे कि आप ${city} में हैं। फ़ोटो इसी फ़ोन में रहती है, सेव नहीं होती।`,
-                `3 second tak ek hand sign dikhao, aur hum dekhenge ki aap ${city} mein ho. Photo isi phone mein rehti hai, save nahin hoti.`,
+                `Copy one hand sign for 3 seconds, and we'll check you're in ${town}. The photo stays on this phone and isn't saved.`,
+                `3 सेकंड तक एक हाथ का इशारा दिखाएं, और हम देखेंगे कि आप ${town} में हैं। फ़ोटो इसी फ़ोन में रहती है, सेव नहीं होती।`,
+                `3 second tak ek hand sign dikhao, aur hum dekhenge ki aap ${town} mein ho. Photo isi phone mein rehti hai, save nahin hoti.`,
               );
 
   return (
@@ -140,9 +142,9 @@ export default function SelfieCheck({ verification, city, sending = false, onBeg
         {placeOff ? (
           <p className="note" data-level="warn" role="alert">
             {t(
-              `We couldn't see where you are. Allow location for this site so we can check you're near ${city}.`,
-              `हमें आपकी जगह नहीं दिखी। इस साइट को लोकेशन की अनुमति दें ताकि हम देख सकें कि आप ${city} के पास हैं।`,
-              `Humein aapki jagah nahin dikhi. Is site ko location allow karo taaki hum dekh sakein ki aap ${city} ke paas ho.`,
+              `We couldn't see where you are. Allow location for this site so we can check you're near ${town}.`,
+              `हमें आपकी जगह नहीं दिखी। इस साइट को लोकेशन की अनुमति दें ताकि हम देख सकें कि आप ${town} के पास हैं।`,
+              `Humein aapki jagah nahin dikhi. Is site ko location allow karo taaki hum dekh sakein ki aap ${town} ke paas ho.`,
             )}
           </p>
         ) : null}

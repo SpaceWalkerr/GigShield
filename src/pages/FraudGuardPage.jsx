@@ -117,7 +117,7 @@ export default function FraudGuardPage() {
       </PageCover>
 
       <section className="ropes">
-        <TarpStage className="ropes-stage" ties={ties} rain={0.95} zoom={1.18}>
+        <TarpStage className="ropes-stage under-hem" ties={ties} rain={0.95} zoom={1.18}>
           <div className="ropes-sky sky" aria-hidden="true">
             <span className="rainfall" />
           </div>

@@ -31,7 +31,7 @@ export default function TeamProtectionPage({ session }) {
   const members = Array.isArray(team.members) ? team.members : [];
   const off = Math.min(most, members.length * perRider);
   const plan = planDetails.find((entry) => entry.id === session?.selectedPlanId) ?? planDetails[0];
-  const price = calculateWeeklyPremium({ basePremium: plan.weeklyPremium, platformCount: readLinkedApps(session).length, riskLevel: "Low" }).adjustedPremium;
+  const price = calculateWeeklyPremium({ basePremium: plan.weeklyPremium, platformCount: readLinkedApps(session).length, riskLevel: session?.riskLevel || "Low" }).adjustedPremium;
   const saving = Math.round((price * off) / 100);
   const full = members.length >= maxRiders;
 

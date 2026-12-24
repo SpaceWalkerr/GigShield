@@ -28,7 +28,7 @@ import {
   savePredictiveAssessment,
   savePredictivePolicyConfig,
 } from "../../utils/predictiveSafetyNet";
-import { calculateWeeklyPremium } from "../../utils/pricing";
+import { calculateWeeklyPremium, higherRisk } from "../../utils/pricing";
 import { saveSession } from "../../utils/session";
 import { appendTriggerAuditEvent, evaluateTriggerRules, getTriggerConfidenceScore, hydrateTriggerAuditEvents } from "../../utils/triggerEngine";
 
@@ -114,7 +114,9 @@ export function useDashboard({ session, setSession }) {
   const planId = searchParams.get("plan") || session?.selectedPlanId || localStorage.getItem(selectedPlanStorageKey) || userProfile.selectedPlanId;
   const plan = planDetails.find((entry) => entry.id === planId) ?? planDetails[0];
   const riskLevel = getRiskLevelFromScore((fraudScores[persona] ?? fraudScores.normal).score);
-  const price = calculateWeeklyPremium({ basePremium: plan.weeklyPremium, platformCount: apps.length, riskLevel });
+  // The price agreed at sign-up, unless the checks now see a higher risk
+  const priceRisk = higherRisk(session?.riskLevel, riskLevel);
+  const price = calculateWeeklyPremium({ basePremium: plan.weeklyPremium, platformCount: apps.length, riskLevel: priceRisk });
   const dailyCap = getDailyPayoutCap(plan.id);
 
   const week = useMemo(() => buildWeek(history), [history]);
@@ -167,8 +169,8 @@ export function useDashboard({ session, setSession }) {
   }, [radar, city, session?.workerId]);
 
   const optimizer = useMemo(
-    () => getPlanOptimizerRecommendation({ selectedPlan: plan, selectedPlatforms: apps, riskLevel, payoutHistory: history.slice(0, 50), plans: planDetails }),
-    [plan, apps, riskLevel, history],
+    () => getPlanOptimizerRecommendation({ selectedPlan: plan, selectedPlatforms: apps, riskLevel: priceRisk, payoutHistory: history.slice(0, 50), plans: planDetails }),
+    [plan, apps, priceRisk, history],
   );
 
   // ---- actions

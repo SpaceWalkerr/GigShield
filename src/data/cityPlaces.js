@@ -15,3 +15,21 @@ export const cityPlaces = {
 export function placeOf(city) {
   return cityPlaces[city] || cityPlaces["New Delhi"];
 }
+
+const hindiNames = {
+  "New Delhi": "नई दिल्ली",
+  Mumbai: "मुंबई",
+  Bengaluru: "बेंगलुरु",
+  Gurugram: "गुरुग्राम",
+  Noida: "नोएडा",
+  Hyderabad: "हैदराबाद",
+  Chennai: "चेन्नई",
+  Kolkata: "कोलकाता",
+  Pune: "पुणे",
+  Ahmedabad: "अहमदाबाद",
+};
+
+/** A city's name in the script the rider is reading. */
+export function cityName(city, t) {
+  return hindiNames[city] ? t(city, hindiNames[city], city) : city;
+}

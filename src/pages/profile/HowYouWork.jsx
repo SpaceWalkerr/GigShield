@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Field, Picks } from "../../components/ui/Field";
+import { cityName } from "../../data/cityPlaces";
 import { cities, earningsBands, mappedCities, workPatterns } from "../../data/riderCopy";
 import { zoneTrouble } from "../../data/zoneCopy";
 import { useT } from "../../hooks/useT";
@@ -64,7 +65,9 @@ export default function HowYouWork({ session, setSession }) {
       <Field id="profile-city" label={t("City", "शहर", "Shehar")} hint={t("Payouts work within 80 km of here.", "भुगतान यहां से 80 किमी के अंदर होता है।", "Payout yahan se 80 km ke andar hota hai.")}>
         <select id="profile-city" className="input" value={draft.city} aria-describedby="profile-city-note" onChange={(event) => change({ city: event.target.value, preferredZones: [] })}>
           {cityList.map((city) => (
-            <option key={city}>{city}</option>
+            <option key={city} value={city}>
+              {cityName(city, t)}
+            </option>
           ))}
         </select>
       </Field>

@@ -7,14 +7,14 @@ export function ago(iso, t, now = Date.now()) {
   if (minutes < 60) return t(`${minutes} min ago`, `${minutes} मिनट पहले`, `${minutes} min pehle`);
   const hours = Math.round(minutes / 60);
   if (hours < 24) return t(hours === 1 ? "1 hour ago" : `${hours} hours ago`, `${hours} घंटे पहले`, `${hours} ghante pehle`);
-  return onDate(iso);
+  return onDate(iso, t);
 }
 
 /** "24 Dec", or "24 Dec, 6:40 pm" with the time. */
-export function onDate(iso, withTime = false) {
+export function onDate(iso, t, withTime = false) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  const day = date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const day = date.toLocaleDateString(t("en-IN", "hi-IN", "en-IN"), { day: "numeric", month: t("short", "long", "short") });
   return withTime ? `${day}, ${timeOf(iso)}` : day;
 }
 

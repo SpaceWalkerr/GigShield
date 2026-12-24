@@ -3,7 +3,6 @@
   display: block;
   font-size: clamp(4rem, 11vw, 8.5rem);
   line-height: 0.86;
-  letter-spacing: -0.02em;
 }
 .payout-for {
   display: flex;
@@ -177,7 +176,7 @@
 .box-paper > div {
   padding: 1.5rem 1.125rem 2rem;
   background: linear-gradient(rgb(21 32 31 / 0.24), transparent 14px), #fff;
-  -webkit-mask: conic-gradient(from -45deg at 50% 100%, transparent 0 90deg, #000 0) 0 100% / 14px 100%;
+  -webkit-mask: conic-gradient(from -45deg at 50% 100%, #000 0 90deg, transparent 0) 0 100% / 14px 100%;
   mask: conic-gradient(from -45deg at 50% 100%, #000 0 90deg, transparent 0) 0 100% / 14px 100%;
   animation: print-out 1500ms steps(26, end) 250ms both;
 }

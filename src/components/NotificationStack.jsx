@@ -28,6 +28,7 @@ function NotificationStack() {
   useEffect(() => {
     const pending = timers.current;
     const unsubscribe = subscribeNotifications((notification) => {
+      if (notification.quiet) return;
       setItems((current) => [notification, ...current].slice(0, 4));
       schedule(notification.id);
     });

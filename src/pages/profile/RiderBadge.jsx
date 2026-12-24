@@ -1,5 +1,6 @@
 import Rider from "../../components/scene/Rider";
 import { Mark } from "../../components/ui/icons";
+import { cityName } from "../../data/cityPlaces";
 import { useT } from "../../hooks/useT";
 
 /** The rider's own ID card, hanging from the green rope. */
@@ -27,7 +28,7 @@ export default function RiderBadge({ name, riderId, city, planName }) {
           </div>
           <div>
             <dt>{t("City", "शहर", "Shehar")}</dt>
-            <dd>{city}</dd>
+            <dd>{cityName(city, t)}</dd>
           </div>
           <div>
             <dt>{t("Plan", "प्लान", "Plan")}</dt>

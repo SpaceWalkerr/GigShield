@@ -18,7 +18,7 @@ export default function TabBar() {
   );
 
   return (
-    <nav className="tabbar" aria-label={t("Your cover", "आपका कवर", "Aapka cover")}>
+    <nav className="tabbar" aria-label={t("Shortcuts", "शॉर्टकट", "Shortcuts")}>
       {tab("/dashboard", Umbrella, t("Cover", "कवर", "Cover"))}
       {tab("/payout-history", IndianRupee, t("Payouts", "भुगतान", "Payouts"))}
       <button type="button" onClick={openChat}>

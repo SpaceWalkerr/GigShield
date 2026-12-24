@@ -146,7 +146,7 @@ export default function PredictiveHistoryPage() {
                 ) : null}
                 <div>
                   <dt>{t("Made", "बनाया", "Banaya")}</dt>
-                  <dd>{onDate(open.createdAt, true)}</dd>
+                  <dd>{onDate(open.createdAt, t, true)}</dd>
                 </div>
               </dl>
             </div>
