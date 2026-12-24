@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function buildClaimNumber(triggerEventId, workerProfileId) {
   return `AUTO-${String(triggerEventId || "event").slice(0, 8)}-${String(workerProfileId || "worker").slice(0, 8)}`;
@@ -48,7 +47,7 @@ function doesWorkerMatchScanZone(worker, scan) {
 }
 
 export async function generateAutomaticClaimsFromSweeps({ syncedScans = [] } = {}) {
-  if (!backendEnabled || !Array.isArray(syncedScans) || syncedScans.length === 0) {
+  if (!accountsOn || !Array.isArray(syncedScans) || syncedScans.length === 0) {
     return {
       ok: true,
       backend: false,

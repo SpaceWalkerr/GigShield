@@ -1,27 +1,14 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
+import { database } from "./accounts";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-const isPlaceholder = supabaseUrl?.includes("uzrhdhjasnofstqijvgq");
-
-if (!supabaseUrl || !supabaseAnonKey || isPlaceholder) {
-  console.warn(
-    isPlaceholder 
-      ? "Supabase is using a placeholder project ID (uzrhdhjasnofstqijvgq). Authentication and database features will use local fallbacks."
-      : "Missing Supabase environment variables. Check your .env file."
-  );
+if (!database) {
+  console.info("No Supabase project is connected. Accounts are off and everything stays on this phone.");
 }
 
-export const supabase = createClient(
-  supabaseUrl || 'http://localhost', 
-  supabaseAnonKey || 'dummy',
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  }
-);
-
+export const supabase = createClient(database?.url || "http://localhost", database?.key || "none", {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});

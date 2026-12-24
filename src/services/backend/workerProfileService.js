@@ -1,8 +1,7 @@
+import { accountsOn } from "../../utils/accounts";
 import { getCityZones } from "../../utils/incomeRadar";
 import { getSession, saveSession } from "../../utils/session";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 export async function updateWorkerProfilePreferences({
   city,
@@ -10,7 +9,7 @@ export async function updateWorkerProfilePreferences({
   weeklyEarningsBand,
   preferredZones,
 } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: false, backend: false, error: "Backend persistence disabled" };
   }
 

@@ -25,6 +25,10 @@
 .nav[data-strip]::before {
   transform: none;
 }
+/* A page that is still loading has no tarp of its own behind the header yet */
+body:has(.page-loading):has(.cover[data-off]) .nav::before {
+  transform: none;
+}
 .nav-in {
   position: relative;
   display: flex;
@@ -378,6 +382,13 @@ dialog.menu {
   place-items: center;
   min-height: 70vh;
   color: var(--tarp);
+}
+/* in index.html, for when the app's own files never arrive */
+#load-failed:not([hidden]) {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  color: var(--ink);
 }
 
 /* --------------------------------------------------------------- tab bar */

@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function startOfToday() {
   const value = new Date();
@@ -27,7 +26,7 @@ function isWithinHours(isoDate, hours) {
 }
 
 export async function fetchDashboardMetrics({ city } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return null;
   }
 

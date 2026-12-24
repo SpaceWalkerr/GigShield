@@ -13,7 +13,10 @@ beforeEach(async () => {
   vi.resetModules();
   ({ postToServer } = await import("./api"));
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("the optional server", () => {
   it("returns what the server says", async () => {
@@ -33,6 +36,18 @@ describe("the optional server", () => {
     await expect(postToServer("/api/chat", {})).rejects.toThrow();
     await expect(postToServer("/api/automation/risk-check", {})).rejects.toThrow("a moment ago");
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["https://server.example/", "https://server.example/api/chat"],
+    ["/backend", "/backend/api/chat"],
+    ["", "/api/chat"],
+    ["dsa", "/api/chat"],
+  ])("with the address %j asks %s", async (setting, expected) => {
+    vi.resetModules();
+    vi.stubEnv("VITE_API_URL", setting);
+    const { getApiUrl } = await import("./api");
+    expect(getApiUrl("/api/chat")).toBe(expected);
   });
 
   it("keeps asking a server that is there but had a problem", async () => {

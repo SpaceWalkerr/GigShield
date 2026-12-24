@@ -1,11 +1,13 @@
 /**
  * The optional risk and chat server (server.js).
  *
- * VITE_API_URL points at it in production. Without it, requests go to this
- * site's own /api, which Vite forwards to port 3001 in development.
- * Everything that uses the server also works without it.
+ * VITE_API_URL points at it in production: a web address, or a path on this
+ * site. Without one, requests go to this site's own /api, which Vite forwards
+ * to port 3001 in development. Everything that uses the server also works
+ * without it.
  */
-const serverUrl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const setting = (import.meta.env.VITE_API_URL || "").trim();
+const serverUrl = /^(https?:\/\/|\/)/.test(setting) ? setting.replace(/\/+$/, "") : "";
 
 export const getApiUrl = (path) => `${serverUrl}${path.startsWith("/") ? path : `/${path}`}`;
 

@@ -10,6 +10,7 @@ import { CoverContext } from "./components/shell/coverContext";
 import { isAppPath, pageName } from "./components/shell/nav";
 import { useHydratedSession } from "./hooks/useHydratedSession";
 import { useT } from "./hooks/useT";
+import { accountsOn } from "./utils/accounts";
 import { getRouterBasename } from "./utils/authRedirect";
 import { formatCurrency } from "./utils/format";
 import { pushNotification } from "./utils/notifications";
@@ -203,7 +204,7 @@ function WorkerNotificationBridge({ session, sessionReady }) {
   const seenIdsRef = useRef(new Set());
 
   useEffect(() => {
-    if (!sessionReady || !session?.isAuthenticated) {
+    if (!accountsOn || !sessionReady || !session?.isAuthenticated) {
       return undefined;
     }
 

@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function buildPayoutId(claimId) {
   return `AUTO-PAYOUT-${String(claimId || "claim").slice(0, 8).toUpperCase()}`;
@@ -48,7 +47,7 @@ function mapClaimToPayoutCandidate(claim) {
 }
 
 export async function generatePayoutCandidatesFromClaims({ claimIds = [] } = {}) {
-  if (!backendEnabled || !Array.isArray(claimIds) || claimIds.length === 0) {
+  if (!accountsOn || !Array.isArray(claimIds) || claimIds.length === 0) {
     return {
       ok: true,
       backend: false,

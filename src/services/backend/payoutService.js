@@ -1,6 +1,5 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function mapLifecycleStatus(status) {
   if (status === "settled") return "settled";
@@ -82,7 +81,7 @@ async function updateClaimStatus(claimId, status, approvedIncomeLoss) {
 }
 
 export async function syncPayoutReceiptToBackend(receipt) {
-  if (!backendEnabled || !receipt?.payoutId) {
+  if (!accountsOn || !receipt?.payoutId) {
     return { ok: true, backend: false };
   }
 
@@ -220,7 +219,7 @@ export async function syncPayoutReceiptToBackend(receipt) {
 }
 
 export async function fetchPayoutHistoryFromBackend({ limit = 100 } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return [];
   }
 
@@ -255,7 +254,7 @@ export async function fetchPayoutHistoryFromBackend({ limit = 100 } = {}) {
 }
 
 export async function fetchLatestOpenPayoutCandidateFromBackend() {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return null;
   }
 
@@ -292,7 +291,7 @@ export async function fetchLatestOpenPayoutCandidateFromBackend() {
 }
 
 export async function fetchRecentPayoutAlertsFromBackend({ limit = 6 } = {}) {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return [];
   }
 

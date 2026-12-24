@@ -1,7 +1,7 @@
+import { accountsOn } from "./accounts";
 import { supabase } from "./supabase";
 
 const teamStorageKey = "gigshieldTeamProtection";
-const backendEnabled = Boolean(import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true");
 
 function defaultTeam() {
   return { teamName: "", inviteCode: "", members: [] };
@@ -28,7 +28,7 @@ function saveLocalTeamState(value) {
 export async function saveTeamState(value, options = {}) {
   saveLocalTeamState(value);
 
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return { ok: true, backend: false };
   }
 
@@ -59,7 +59,7 @@ export async function hydrateTeamState(options = {}) {
   const workerId = options.workerId;
   const local = getLocalTeamState();
 
-  if (!backendEnabled || !workerId) {
+  if (!accountsOn || !workerId) {
     return local;
   }
 

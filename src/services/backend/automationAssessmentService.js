@@ -1,7 +1,6 @@
+import { accountsOn } from "../../utils/accounts";
 import { supabase } from "../../utils/supabase";
 import { syncTriggerEventToBackend } from "./triggerEventService";
-
-const backendEnabled = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 function toTitleRiskLevel(value) {
   const normalized = String(value || "medium").toLowerCase();
@@ -49,7 +48,7 @@ function mapRowToAutomationResult(row) {
 }
 
 export async function saveAutomationAssessmentToBackend(result, options = {}) {
-  if (!backendEnabled || !result) {
+  if (!accountsOn || !result) {
     return { ok: true, backend: false };
   }
 
@@ -140,7 +139,7 @@ export async function saveAutomationAssessmentToBackend(result, options = {}) {
 }
 
 export async function fetchLatestAutomationAssessmentFromBackend() {
-  if (!backendEnabled) {
+  if (!accountsOn) {
     return null;
   }
 

@@ -2,11 +2,9 @@ import { triggerCopy } from "../../data/triggerCopy";
 import { cityName } from "../../data/cityPlaces";
 import { airWords, skyWord, weatherCopy } from "../../data/weatherCopy";
 import { useT } from "../../hooks/useT";
+import { accountsOn } from "../../utils/accounts";
 import { formatCurrency } from "../../utils/format";
 import { onDate } from "../../utils/when";
-
-// Saved events, claims and payouts all need the rider accounts to be connected
-const accountsOn = import.meta.env.VITE_ENABLE_BACKEND_PERSISTENCE === "true";
 
 const riskWord = {
   low: ["go", ["Clear", "साफ", "Clear"]],
